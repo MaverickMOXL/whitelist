@@ -15,6 +15,8 @@ updates:
       - windows10ce
     schedule:
       interval: weekly
+    # 0 = 只检查、不自动开 PR（版本更新暂时不采纳，需要时再调大）
+    open-pull-requests-limit: 0
     # Mirrors .repo-ops.toml: GameLibs tracks the targeted game build by hand, and the game loads BepInEx 5.
     ignore:
       - dependency-name: LethalCompany.GameLibs.Steam
@@ -24,3 +26,5 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # 0 = 只检查、不自动开 PR
+    open-pull-requests-limit: 0
