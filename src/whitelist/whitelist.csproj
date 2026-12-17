@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>maverickmoxl.whitelist</AssemblyName>
+    <AssemblyTitle>whitelist</AssemblyTitle>
+    <RootNamespace>whitelist</RootNamespace>
+    <RepositoryUrl>https://github.com/MaverickMOXL/whitelist</RepositoryUrl>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IsThunderstorePackable>true</IsThunderstorePackable>
+    <ThunderstoreName>whitelist</ThunderstoreName>
+    <ThunderstoreDescription>whitelist是名单制模组:按SteamID判定,白名单外的玩家和黑名单玩家在连接握手阶段就被直接拒绝,连房间都进不来。白名单与黑名单各自的拦截提示都能自定义,默认「你不是该玩家的好友」中英双语,拒绝理由会原样显示给对方。面板新增「设置」页,记录玩家、启用名单、暂停拦截等开关点一下即时生效。自动记录进房玩家,支持拉黑备注与手动踢人;房间内玩家页不做存活过滤,死亡或被隐藏的玩家照样列出并标注原因。</ThunderstoreDescription>
+    <ThunderstoreCommunities>lethal-company</ThunderstoreCommunities>
+    <ThunderstoreCategories>mods;bepinex</ThunderstoreCategories>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ModFile Include="$(TargetPath)" Destination="plugins/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ThunderstorePackageFile Include="$(SolutionRoot)README.md" />
+    <ThunderstorePackageFile Include="$(SolutionRoot)icon.png" />
+    <ThunderstorePackageFile Include="$(SolutionRoot)LICENSE" />
+    <ThunderstoreDependency Include="BepInEx-BepInExPack" Version="5.4.2305" />
+    <ThunderstoreSoftDependency Include="Rune580-LethalCompany_InputUtils" Version="0.7.14" />
+    <Reference Include="$(MortarDependency_Rune580_LethalCompany_InputUtils)**/*.dll" Condition="'$(MortarDependency_Rune580_LethalCompany_InputUtils)' != ''" Private="false" />
+    <ThunderstoreSoftDependency Include="AinaVT-LethalConfig" Version="1.4.6" />
+    <Reference Include="$(MortarDependency_AinaVT_LethalConfig)**/*.dll" Condition="'$(MortarDependency_AinaVT_LethalConfig)' != ''" Private="false" />
+  </ItemGroup>
+</Project>

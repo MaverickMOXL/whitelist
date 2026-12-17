@@ -1,0 +1,20 @@
+{
+  "template": "Rethunk-Tech/mortar-bepinex5-template",
+  "ref": "v0.2.2",
+  "name": "whitelist",
+  "values": {
+    "assets": "false",
+    "audience": "host",
+    "categories": "mods|bepinex",
+    "config": "false",
+    "configSync": "false",
+    "description": "whitelist是一个名单制模组,主要功能是仅允许房主进行标记的玩家进入您的房间,并且记录的是steamid,而不是个性化的链接,支持对玩过的玩家进行登记,会登记同目录的playerlist.txt,同时支持按您绑定的按键呼出面板进行登记部分玩家为您的白名单玩家.",
+    "idPrefix": "maverickmoxl",
+    "loaderPackVersion": "5.4.2305",
+    "modAuthor": "BiliBiliMOXL",
+    "netcode": "false",
+    "team": "BiliBiliMOXL"
+  },
+  "game": "lethal-company",
+  "templateIcon": "983d4b2b4b9d25da1f4d005ebd711cbe6cf3c3273fff34283a1ec32222efdc0a"
+}
