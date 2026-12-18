@@ -1,10 +1,12 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using GameNetcodeStuff;
 using HarmonyLib;
+
+using whitelist.Localization;
 
 namespace whitelist.Core;
 
@@ -45,7 +47,7 @@ internal static class TransportSteamResolver
 
         if (connections.Count == 0)
         {
-            detail = "传输层里还没有任何连接记录";
+            detail = "no connection recorded in the transport layer yet";
             return 0UL;
         }
 
@@ -67,13 +69,13 @@ internal static class TransportSteamResolver
 
         if (unknownCount == 1)
         {
-            detail = "对比传输层连接与房内玩家得出";
+            detail = "derived by diffing transport connections against players in the lobby";
             return candidate;
         }
 
         detail = unknownCount == 0
-            ? "传输层里没有房外的新连接"
-            : $"传输层里同时有 {unknownCount} 条陌生连接，无法确定是哪一位";
+            ? "no new connection outside the lobby in the transport layer"
+            : $"{unknownCount} unknown connections in the transport layer, cannot tell which one";
         return 0UL;
     }
 
@@ -117,20 +119,20 @@ internal static class TransportSteamResolver
             object? transport = GetTransport();
             if (transport == null)
             {
-                why = "没拿到 Steam 传输层对象（网络管理器未就绪或不是 Steam 传输）";
+                why = "Steam transport object unavailable (network manager not ready or not a Steam transport)";
                 return false;
             }
 
             _connectedClientsField ??= AccessTools.Field(transport.GetType(), "connectedClients");
             if (_connectedClientsField == null)
             {
-                why = "Steam 传输层里找不到 connectedClients 字段";
+                why = "connectedClients field not found on the Steam transport";
                 return false;
             }
 
             if (_connectedClientsField.GetValue(transport) is not IDictionary dict)
             {
-                why = "connectedClients 不是可枚举的字典";
+                why = "connectedClients is not an enumerable dictionary";
                 return false;
             }
 
@@ -152,7 +154,7 @@ internal static class TransportSteamResolver
         }
         catch (Exception ex)
         {
-            why = "读取 Steam 传输层失败：" + ex.Message;
+            why = "failed to read the Steam transport: " + ex.Message;
             return false;
         }
     }

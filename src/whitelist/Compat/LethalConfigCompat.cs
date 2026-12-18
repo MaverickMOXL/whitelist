@@ -1,9 +1,11 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using System.Runtime.CompilerServices;
 using BepInEx.Bootstrap;
 using LethalConfig;
 using LethalConfig.ConfigItems;
+
+using whitelist.Localization;
 
 namespace whitelist.Compat;
 
@@ -32,18 +34,18 @@ internal static class LethalConfigCompat
 
         if (!Available)
         {
-            Plugin.Log?.LogInfo("未检测到 LethalConfig：配置请直接改 BepInEx/config/maverickmoxl.whitelist.cfg，功能不受影响。");
+            Plugin.Log?.LogInfo("LethalConfig not found: edit BepInEx/config/maverickmoxl.whitelist.cfg instead; functionality is unaffected.");
             return;
         }
 
         try
         {
             LethalConfigBootstrap.Register();
-            Plugin.Log?.LogInfo("已向 LethalConfig 注册配置项。");
+            Plugin.Log?.LogInfo("Registered config entries with LethalConfig.");
         }
         catch (Exception ex)
         {
-            Plugin.Log?.LogWarning($"LethalConfig 配置注册失败，配置请改 cfg 文件：{ex.Message}");
+            Plugin.Log?.LogWarning($"LethalConfig registration failed, please edit the cfg file: {ex.Message}");
         }
     }
 }
@@ -87,7 +89,7 @@ internal static class LethalConfigBootstrap
         }
         catch (Exception ex)
         {
-            Plugin.Log?.LogWarning($"LethalConfig 注册文本项失败（{entry.Definition.Key}）：{ex.Message}");
+            Plugin.Log?.LogWarning($"LethalConfig text entry registration failed ({entry.Definition.Key}): {ex.Message}");
         }
     }
 
@@ -99,7 +101,7 @@ internal static class LethalConfigBootstrap
         }
         catch (Exception ex)
         {
-            Plugin.Log?.LogWarning($"LethalConfig 注册项失败（{entry.Definition.Key}）：{ex.Message}");
+            Plugin.Log?.LogWarning($"LethalConfig entry registration failed ({entry.Definition.Key}): {ex.Message}");
         }
     }
 }

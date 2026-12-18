@@ -10,7 +10,7 @@
   <PropertyGroup>
     <IsThunderstorePackable>true</IsThunderstorePackable>
     <ThunderstoreName>whitelist</ThunderstoreName>
-    <ThunderstoreDescription>whitelist是名单制模组:按SteamID判定,白名单外的玩家和黑名单玩家在连接握手阶段就被直接拒绝,连房间都进不来。白名单与黑名单各自的拦截提示都能自定义,默认「你不是该玩家的好友」中英双语,拒绝理由会原样显示给对方。面板新增「设置」页,记录玩家、启用名单、暂停拦截等开关点一下即时生效。自动记录进房玩家,支持拉黑备注与手动踢人;房间内玩家页不做存活过滤,死亡或被隐藏的玩家照样列出并标注原因。</ThunderstoreDescription>
+    <ThunderstoreDescription>whitelist是名单制模组:按SteamID判定,白名单外与黑名单玩家在握手阶段直接拒绝,连房间都进不来。1.1.6 起本体支持简体中文、English、日本語、한국어、Русский 五种语言,面板/设置/反馈/日志全部跟随,默认自动识别并可即时切换。拦截提示可自定义,默认「你不是该玩家的好友」中英双语,拒绝理由原样显示给对方。自动记录进房玩家,支持拉黑备注与手动踢人;玩家页不过滤存活,死亡或隐藏玩家照样列出并标注原因。</ThunderstoreDescription>
     <ThunderstoreCommunities>lethal-company</ThunderstoreCommunities>
     <ThunderstoreCategories>mods;bepinex</ThunderstoreCategories>
   </PropertyGroup>

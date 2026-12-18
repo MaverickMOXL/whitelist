@@ -1,4 +1,4 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using BepInEx;
 using BepInEx.Configuration;
@@ -9,6 +9,8 @@ using whitelist.Compat;
 using whitelist.Core;
 using whitelist.Settings;
 using whitelist.UI;
+
+using whitelist.Localization;
 
 namespace whitelist;
 
@@ -62,7 +64,7 @@ public class Plugin : BaseUnityPlugin
         catch (Exception ex)
         {
             // 配置/文件层出问题时也必须让游戏能正常跑，这里只记录不抛出
-            Log.LogError($"初始化失败：{ex}");
+            Log.LogError($"Initialization failed: {ex}");
             Cfg ??= new ModConfig(base.Config);
         }
 
@@ -76,14 +78,14 @@ public class Plugin : BaseUnityPlugin
 
         LethalConfigCompat.Register();
 
-        Log.LogInfo($"whitelist v{MyPluginInfo.Version} 已加载：数据目录 {ModInfo.ModDirectory}");
-        Log.LogInfo($"当前白名单 {Whitelist.Count} 人、黑名单 {(Blacklist == null ? 0 : Blacklist.Count)} 人，已记录玩家 {Players.Count} 人；" +
-                    $"记录功能 {(Cfg.RecordPlayers.Value ? "开" : "关")}，白名单拦截 {(Cfg.EnforceWhitelist.Value ? "开" : "关")}，" +
-                    $"黑名单拦截 {(Cfg.EnforceBlacklist.Value ? "开" : "关")}。");
+        Log.LogInfo($"whitelist v{MyPluginInfo.Version} loaded; data directory: {ModInfo.ModDirectory}");
+        Log.LogInfo($"Whitelist {Whitelist.Count}, blacklist {(Blacklist == null ? 0 : Blacklist.Count)}, recorded players {Players.Count}; " +
+                    $"record players {(Cfg.RecordPlayers.Value ? "on" : "off")}, whitelist enforcement {(Cfg.EnforceWhitelist.Value ? "on" : "off")}, " +
+                    $"blacklist enforcement {(Cfg.EnforceBlacklist.Value ? "on" : "off")}.");
 
         if (Cfg.EnforceWhitelist.Value && Whitelist.Count == 0)
         {
-            Log.LogWarning("白名单拦截已开启但名单是空的：现在任何人都进不来。先用自己的账号或朋友试一次，或用面板登记后再开放房间。");
+            Log.LogWarning("Whitelist enforcement is on but the whitelist is empty: nobody can join. Add yourself or a friend (or register from the panel) before opening the lobby.");
         }
     }
 
@@ -123,7 +125,7 @@ public class Plugin : BaseUnityPlugin
         }
         catch (Exception ex)
         {
-            Log?.LogWarning($"收尾写入失败：{ex.Message}");
+            Log?.LogWarning($"Shutdown save failed: {ex.Message}");
         }
 
         try
@@ -158,7 +160,7 @@ public class Plugin : BaseUnityPlugin
         }
         catch (Exception ex)
         {
-            Log.LogWarning($"补丁安装失败，名单拦截将不生效（模组不会自动踢人）：{ex.Message}");
+            Log.LogWarning($"Patch install failed, list blocking will not work (the mod never auto-kicks): {ex.Message}");
         }
     }
 }

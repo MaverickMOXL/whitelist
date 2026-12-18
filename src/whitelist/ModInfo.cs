@@ -1,6 +1,8 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using System.IO;
+
+using whitelist.Localization;
 
 namespace whitelist;
 
@@ -28,7 +30,7 @@ internal static class ModInfo
     internal const string BlacklistFileName = "blacklist.txt";
 
     /// <summary>记录时间的显示格式：2026年12月16日20时10分05秒。</summary>
-    internal const string TimeFormat = "yyyy'年'MM'月'dd'日'HH'时'mm'分'ss'秒'";
+    internal static string TimeFormat => Loc.T("time.format");
 
     /// <summary>插件 DLL 所在目录；解析失败时退回到当前工作目录，保证不会抛异常。</summary>
     internal static string ModDirectory { get; } = ResolveModDirectory();

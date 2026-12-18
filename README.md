@@ -2,13 +2,18 @@
 
 > **只有你点过头的人，才能留在你的房间里；你不点头的人，连门都进不来。**
 
+**简体中文** · [English](https://github.com/MaverickMOXL/whitelist/blob/main/README.en.md) · [日本語](https://github.com/MaverickMOXL/whitelist/blob/main/README.ja.md) · [한국어](https://github.com/MaverickMOXL/whitelist/blob/main/README.ko.md) · [Русский](https://github.com/MaverickMOXL/whitelist/blob/main/README.ru.md)
+
 ![release](https://img.shields.io/github/v/release/MaverickMOXL/whitelist?style=flat-square&label=release)
-![version](https://img.shields.io/badge/version-1.1.5-4c8bf5?style=flat-square)
+![version](https://img.shields.io/badge/version-1.1.6-4c8bf5?style=flat-square)
+![languages](https://img.shields.io/badge/i18n-zh%20%7C%20en%20%7C%20ja%20%7C%20ko%20%7C%20ru-9b59b6?style=flat-square)
 ![bepinex](https://img.shields.io/badge/BepInEx-5.4.2305%2B-brightgreen?style=flat-square)
 ![license](https://img.shields.io/github/license/MaverickMOXL/whitelist?style=flat-square)
 
 一个给 Lethal Company **房主**用的名单制模组：按 **SteamID64** 认人——不是昵称，也不是个人链接。
 白名单负责「放人进来」，黑名单负责「把人挡在外面」，拦截发生在**连接握手阶段**：对方停在加载界面，连房间都进不来。
+
+界面、配置描述与拦截提示自带**简体中文 / English / 日本語 / 한국어 / Русский** 五种语言，默认跟随系统语言，也可以随时手切。
 
 [快速上手](#三步上手) · [功能详解](#功能详解) · [配置项](#配置项) · [数据文件](#数据文件) · [常见问题](#常见问题) · [下载最新版](https://github.com/MaverickMOXL/whitelist/releases/latest)
 
@@ -21,6 +26,7 @@
 | [它解决什么问题](#它解决什么问题) | 为什么判定依据是 SteamID 而不是昵称 |
 | [三步上手](#三步上手) | 从装好模组到成功拦截的最短路径 |
 | [功能详解](#功能详解) | 六个功能点逐条讲清楚 |
+| [界面语言](#7-界面语言多语言支持) | 五种语言怎么切、哪些地方会跟着变 |
 | [配置项](#配置项) | 全部开关、默认值与作用 |
 | [数据文件](#数据文件) | 三个 txt 的格式与手写方式 |
 | [安装](#安装) | 依赖、安装方式与软依赖说明 |
@@ -83,7 +89,7 @@ whitelist 换了个判定依据——**SteamID64**：
 | 行为 | 说明 |
 | --- | --- |
 | 去重 | 同一 SteamID 不会重复记录，只会刷新时间以外的信息 |
-| 改名留痕 | 昵称变化时更新当前昵称，并把旧名追加到备注「此玩家曾名为 XXX」，换名字的人一眼能认出来 |
+| 改名留痕 | 昵称变化时更新当前昵称，并把旧名追加到备注（`note, formerly known as: XXX`），换名字的人一眼能认出来；1.1.5 及更早版本写下的中文备注「曾名为」照样能读出来 |
 | 记录时间 | 只保留**第一次见面**的时间，方便回头想「这人是哪局认识的」 |
 | 房主自己 | 默认不记录（名单通常只需要外人），可在配置里打开 |
 | 手动内容 | 以 `#` 开头的注释行、以及写坏的行都会原样保留，不会被模组抹掉 |
@@ -177,12 +183,36 @@ whitelist 换了个判定依据——**SteamID64**：
 | LethalConfig | 装了 LethalConfig 的人 | 进游戏后在它的界面里能看到勾选框和两条提示的输入框 |
 | `BepInEx/config/maverickmoxl.whitelist.cfg` | 没装 LethalConfig | 直接编辑文本文件，功能完全一样 |
 
+### 7. 界面语言（多语言支持）
+
+从 **1.1.6** 开始，模组本体也是多语言的：面板、设置页、操作反馈、拦截提示的默认文案、配置项说明、日志，全都跟着当前语言走。
+
+| 语言选项 | 面板与提示显示 |
+| --- | --- |
+| `Auto`（默认） | 跟随游戏/系统语言；认出中文、英语、日语、韩语、俄语就用对应语言，认不出来时用英语 |
+| `简体中文` | 中文 |
+| `English` | 英文 |
+| `日本語` | 日文 |
+| `한국어` | 韩文 |
+| `Русский` | 俄文 |
+
+怎么换：
+
+- **面板「设置」页** 或 **LethalConfig** 或 **cfg 文件**（`0. 语言 / Language` / `Language` 一行），改完立即生效，面板下一次重绘就换语言，不用重启游戏。
+- 配置项的**显示名**（比如 `启用白名单 / EnforceWhitelist`）保持中英双写：那是配置文件里的键名，改名会让老配置失效，所以故意不跟着语言变。**说明文字**会跟着语言变。
+- 记录时间、拦截提示的默认值、名单文件开头的注释行也会按语言写。已经写进文件的老记录不会被改写，换语言只是新写入的内容用新语言。
+- 语言只影响**你自己的客户端显示**。拦截提示发给对方的是**你这台机器**配置的那句文案，对方看到的永远是你这边的语言设置（默认那句是「本地语言 + 英文」双写，所以谁都读得懂；你也可以只写一句自己的话）。
+
+> 小提示：字体是按「中文 → 日文 → 韩文 → 西文」的顺序自动挑系统字体链的，所以切到日文、韩文、俄文不会出现豆腐块。
+> 万一系统里一个中日韩字体都没有（极少数精简版系统），面板文字会显示成方框，装一个「微软雅黑」或「Noto Sans CJK」即可。
+
 ---
 
 ## 配置项
 
 | 分组 | 配置项 | 默认值 | 说明 |
 | --- | --- | --- | --- |
+| 语言 | **语言 / Language** | `Auto` | 界面语言：`Auto` / `简体中文` / `English` / `日本語` / `한국어` / `Русский`。改完立即生效 |
 | 基础 | 记录玩家 / RecordPlayers | `true` | 是否把进房玩家写进 `playerlist.txt` |
 | 基础 | 启用白名单 / EnforceWhitelist | `true` | 是否只允许白名单玩家进入房间（连接阶段拒绝，进不来） |
 | 基础 | 启用黑名单 / EnforceBlacklist | `true` | 是否拒绝黑名单玩家的连接 |
@@ -203,9 +233,9 @@ whitelist 换了个判定依据——**SteamID64**：
 ### `playerlist.txt`（自动生成）
 
 ```
-# 玩家名 | steamid | 记录时间 | 备注
+# 玩家名 | steamid | 记录时间（格式随界面语言） | 备注
 牢莫 | 76561198000000001 | 2026年12月16日23时10分00秒 | 
-小明 | 76561198000000002 | 2026年12月16日23时11分00秒 | 备注,此玩家曾名为旧名
+小明 | 76561198000000002 | 2026年12月16日23时11分00秒 | note, formerly known as: 旧名
 ```
 
 ### `whitelist.txt`（面板维护，也可手写）
@@ -236,6 +266,7 @@ whitelist 换了个判定依据——**SteamID64**：
 3. **可选依赖**：`LethalCompany_InputUtils`（提供按键绑定界面）、`LethalConfig`（提供图形化配置）。
 
 > 两个可选依赖都是**软依赖，不装也能用**：不装 InputUtils 时面板改用配置文件里的备用键，不装 LethalConfig 时改 cfg 文件。
+> 语言相关的字体由系统提供，Windows 自带的微软雅黑 / 日文 / 韩文 / 西文字体足够覆盖五种语言，无需额外安装文件。
 
 ---
 
@@ -270,6 +301,12 @@ A：装了 InputUtils 的话，按键要在「设置 → 按键绑定（Change k
 **Q：面板打不开 / 提示「进入游戏后才能打开」？**
 A：面板只在进入游戏（非主菜单）后可用。
 
+**Q：我想看英文界面 / 我朋友是日本人，提示能换成日文吗？**
+A：能。面板「设置」页最上面或 cfg 里的 `Language` 选 `English` / `日本語` / `한국어` / `Русский` 即可，改完立刻生效。注意**拦截提示是你这台机器说了算**：你想让对方看到日文，就选日文；想两种语言都给，就在提示框里自己写中英/中日双写。
+
+**Q：切了语言，之前记录的名单文件会乱吗？**
+A：不会。名单只按 SteamID 判定，与语言无关；文件里的注释行和备注标记不会参与解析，中文旧备注也能继续读。
+
 **Q：会把我自己或房主拦在门外吗？**
 A：不会。模组永远跳过本机玩家；「拉黑」按钮也不会出现在你自己那一行，避免手滑把自己写进黑名单。
 
@@ -282,4 +319,4 @@ A：不会。模组永远跳过本机玩家；「拉黑」按钮也不会出现�
 
 ---
 
-**作者**：BiliBiliMOXL　|　**版本**：1.1.5　|　**许可**：见 [LICENSE](LICENSE)
+**作者**：BiliBiliMOXL　|　**版本**：1.1.6　|　**许可**：见 [LICENSE](LICENSE)

@@ -1,8 +1,10 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+
+using whitelist.Localization;
 
 namespace whitelist.Core;
 
@@ -34,7 +36,8 @@ internal sealed class PlayerRecord
             return null;
         }
 
-        return "备注,此玩家曾名为" + string.Join("、", Aliases);
+        // 备注标记固定用英文写进文件：换界面语言后旧文件仍能解析，解析端也兼容旧版中文标记
+        return "note, formerly known as: " + string.Join(", ", Aliases);
     }
 }
 
@@ -117,7 +120,7 @@ internal sealed class PlayerListStore
         }
         catch (Exception ex)
         {
-            Plugin.Log?.LogWarning($"读取 {ModInfo.PlayerListFileName} 失败：{ex.Message}");
+            Plugin.Log?.LogWarning($"Failed to read {ModInfo.PlayerListFileName}: {ex.Message}");
         }
     }
 
@@ -151,7 +154,7 @@ internal sealed class PlayerListStore
             _records.Add(record);
             _index[steamId] = record;
             _dirty = true;
-            Plugin.Log?.LogInfo($"记录新玩家：{cleanName}（{steamId}）");
+            Plugin.Log?.LogInfo($"Recorded new player: {cleanName} ({steamId})");
             return true;
         }
 
@@ -168,7 +171,7 @@ internal sealed class PlayerListStore
 
         record.Name = cleanName;
         _dirty = true;
-        Plugin.Log?.LogInfo($"玩家改名：{oldName} → {cleanName}（{steamId}）");
+        Plugin.Log?.LogInfo($"Player renamed: {oldName} -> {cleanName} ({steamId})");
         return true;
     }
 
@@ -183,8 +186,8 @@ internal sealed class PlayerListStore
         try
         {
             StringBuilder builder = new StringBuilder(64 + (_records.Count * 96));
-            builder.Append("# whitelist 模组 · 进房玩家记录（与插件 DLL 同目录）\n");
-            builder.Append("# 格式：玩家名 | steamid | 记录时间 | 备注（有曾用名时才写备注列）\n");
+            builder.Append(Loc.T("header.playerlist.1"));
+            builder.Append(Loc.T("header.playerlist.2"));
 
             for (int i = 0; i < _records.Count; i++)
             {
@@ -216,7 +219,7 @@ internal sealed class PlayerListStore
             if (!_writeWarned)
             {
                 _writeWarned = true;
-                Plugin.Log?.LogWarning($"写入 {ModInfo.PlayerListFileName} 失败：{ex.Message}");
+                Plugin.Log?.LogWarning($"Failed to write {ModInfo.PlayerListFileName}: {ex.Message}");
             }
         }
     }
@@ -251,13 +254,21 @@ internal sealed class PlayerListStore
             foreach (string note in parts[3].Split('|'))
             {
                 string text = note.Trim();
-                int marker = text.IndexOf("曾名为", StringComparison.Ordinal);
+                // 新格式写英文标记，旧文件里可能是中文标记，两种都认
+                int markerLength = 17;
+                int marker = text.IndexOf("formerly known as", StringComparison.OrdinalIgnoreCase);
+                if (marker < 0)
+                {
+                    marker = text.IndexOf("曾名为", StringComparison.Ordinal);
+                    markerLength = 3;
+                }
+
                 if (marker < 0)
                 {
                     continue;
                 }
 
-                string chunk = text.Substring(marker + 3);
+                string chunk = text.Substring(marker + markerLength);
                 foreach (string piece in chunk.Split('、', ','))
                 {
                     string alias = piece.Trim().TrimEnd(';', '；');

@@ -1,8 +1,10 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+
+using whitelist.Localization;
 
 namespace whitelist.Core;
 
@@ -113,7 +115,7 @@ internal sealed class BlacklistStore
         }
         catch (Exception ex)
         {
-            Plugin.Log?.LogWarning($"读取 {ModInfo.BlacklistFileName} 失败：{ex.Message}");
+            Plugin.Log?.LogWarning($"Failed to read {ModInfo.BlacklistFileName}: {ex.Message}");
         }
     }
 
@@ -153,7 +155,7 @@ internal sealed class BlacklistStore
         _entries.Add(entry);
         _index[normalized] = entry;
         Save();
-        Plugin.Log?.LogInfo($"加入黑名单：{cleanName}（{normalized}）原因：{(cleanReason.Length == 0 ? "未填写" : cleanReason)}");
+        Plugin.Log?.LogInfo($"Blacklisted {cleanName} ({normalized}); reason: {(cleanReason.Length == 0 ? "none" : cleanReason)}");
         return true;
     }
 
@@ -189,7 +191,7 @@ internal sealed class BlacklistStore
         _index.Remove(normalized);
         _entries.Remove(entry);
         Save();
-        Plugin.Log?.LogInfo($"解除拉黑：{entry.Name}（{normalized}）");
+        Plugin.Log?.LogInfo($"Removed from blacklist: {entry.Name} ({normalized})");
         return true;
     }
 
@@ -199,9 +201,9 @@ internal sealed class BlacklistStore
         try
         {
             StringBuilder builder = new StringBuilder(128 + (_entries.Count * 64));
-            builder.Append("# whitelist 模组 · 黑名单（与插件 DLL 同目录）\n");
-            builder.Append("# 格式：steamid | 昵称 | 拉黑时间 | 原因（后三列可省略）\n");
-            builder.Append("# 名单里的玩家连接会被直接拒绝、进不了房间；也可以直接用面板的“拉黑”按键登记\n");
+            builder.Append(Loc.T("header.blacklist.1"));
+            builder.Append(Loc.T("header.blacklist.2"));
+            builder.Append(Loc.T("header.blacklist.3"));
 
             for (int i = 0; i < _entries.Count; i++)
             {
@@ -230,7 +232,7 @@ internal sealed class BlacklistStore
         }
         catch (Exception ex)
         {
-            Plugin.Log?.LogWarning($"写入 {ModInfo.BlacklistFileName} 失败：{ex.Message}");
+            Plugin.Log?.LogWarning($"Failed to write {ModInfo.BlacklistFileName}: {ex.Message}");
         }
     }
 

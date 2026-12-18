@@ -1,4 +1,4 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using System.Runtime.CompilerServices;
 using BepInEx.Bootstrap;
@@ -6,6 +6,8 @@ using LethalCompanyInputUtils.Api;
 using LethalCompanyInputUtils.BindingPathEnums;
 using UnityEngine.InputSystem;
 using whitelist.UI;
+
+using whitelist.Localization;
 
 namespace whitelist.Compat;
 
@@ -39,7 +41,7 @@ internal static class InputUtilsCompat
 
         if (!Available)
         {
-            Plugin.Log?.LogInfo("未检测到 LethalCompany_InputUtils：面板只能用配置文件里的备用按键呼出（默认未绑定）。");
+            Plugin.Log?.LogInfo("LethalCompany_InputUtils not found: the panel can only be opened with the fallback key in the config file (unbound by default).");
             return;
         }
 
@@ -47,12 +49,12 @@ internal static class InputUtilsCompat
         {
             InputUtilsBootstrap.Ensure();
             HasKeybind = true;
-            Plugin.Log?.LogInfo("已接入 LethalCompany_InputUtils：可在游戏“设置 → 按键绑定”中找到“打开白名单面板”。");
+            Plugin.Log?.LogInfo("LethalCompany_InputUtils detected: find the panel action under Settings -> Key bindings.");
         }
         catch (Exception ex)
         {
             HasKeybind = false;
-            Plugin.Log?.LogWarning($"InputUtils 按键注册失败，改用配置文件里的备用按键：{ex.Message}");
+            Plugin.Log?.LogWarning($"InputUtils key registration failed, falling back to the config key: {ex.Message}");
         }
     }
 }

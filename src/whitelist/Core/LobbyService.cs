@@ -1,8 +1,10 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using System.Collections.Generic;
 using GameNetcodeStuff;
 using UnityEngine;
+
+using whitelist.Localization;
 
 namespace whitelist.Core;
 
@@ -294,9 +296,9 @@ internal static class LobbyService
                 continue; // 这一局已经提示过，别刷屏
             }
 
-            string why = banned ? "在黑名单中" : "不在白名单中";
-            Plugin.Log?.LogWarning($"名单巡检：{player.Name}（{player.SteamId}）{why}，但已经进入房间。说明连接阶段没拦住，请把日志反馈给作者。");
-            Notify("名单巡检", $"{player.Name} {why}，但已经进房（连接阶段没拦住，请查看日志）。");
+            string why = banned ? Loc.T("inspect.why.blacklist") : Loc.T("inspect.why.whitelist");
+            Plugin.Log?.LogWarning($"List check: {player.Name} ({player.SteamId}) [{why}] is inside the lobby, the approval stage did not block them. Please attach the log when reporting.");
+            Notify(Loc.T("inspect.title"), Loc.F("inspect.body", player.Name, why));
         }
     }
 
@@ -307,26 +309,26 @@ internal static class LobbyService
     {
         if (player == null)
         {
-            reason = "玩家已离开";
+            reason = Loc.T("kick.playerLeft");
             return false;
         }
 
         if (!IsHosting)
         {
-            reason = "只有房主可以踢人";
+            reason = Loc.T("kick.hostOnly");
             return false;
         }
 
         StartOfRound? round = StartOfRound.Instance;
         if (round == null)
         {
-            reason = "大厅尚未就绪";
+            reason = Loc.T("kick.notReady");
             return false;
         }
 
         if (round.localPlayerController == player)
         {
-            reason = "不能踢出自己";
+            reason = Loc.T("kick.self");
             return false;
         }
 
@@ -334,12 +336,12 @@ internal static class LobbyService
         {
             // playerClientId 是 ulong（0~3 的槽位号），KickPlayer 收 int，直接窄化即可
             round.KickPlayer((int)player.playerClientId);
-            reason = "已踢出";
+            reason = Loc.T("kick.ok");
             return true;
         }
         catch (Exception ex)
         {
-            reason = "踢出失败：" + ex.Message;
+            reason = Loc.F("kick.failed", ex.Message);
             return false;
         }
     }

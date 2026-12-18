@@ -1,9 +1,11 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using System.Reflection;
 using GameNetcodeStuff;
 using HarmonyLib;
 using whitelist.Core;
+
+using whitelist.Localization;
 
 namespace whitelist.Patches;
 
@@ -35,13 +37,13 @@ internal static class ConnectionApprovalPatch
     private static FieldInfo? _payloadField;
 
     /// <summary>拦截提示的兜底默认值：中英双语，被拦的玩家不论看哪种语言都能读懂。</summary>
-    private const string DefaultRejectMessage = "你不是该玩家的好友 / You are not a friend of this player";
+    private static string DefaultRejectMessage => Loc.T("reject.default");
 
     /// <summary>提示文本长度上限：对方的 Reason 有可能是定长字符串，塞太长会写不进去。</summary>
     private const int MaxMessageLength = 120;
 
     /// <summary>认不出对方身份时的拒绝理由（宁可在门外拦错，也不放进来再赶）。</summary>
-    private const string UnidentifiedMessage = "该房间启用了白名单（whitelist），但房主端无法确认你的 SteamID，已拒绝连接。请让房主查看日志。";
+    private static string UnidentifiedMessage => Loc.T("reject.unidentified");
 
     /// <summary>Harmony 通过这个方法找补丁目标；找不到就自动跳过，不影响其他功能。</summary>
     private static MethodBase? TargetMethod()
@@ -49,7 +51,7 @@ internal static class ConnectionApprovalPatch
         MethodInfo? method = AccessTools.Method(typeof(GameNetworkManager), "ConnectionApproval");
         if (method == null)
         {
-            Plugin.Log?.LogWarning("未找到 GameNetworkManager.ConnectionApproval，连接阶段无法拒绝名单外玩家；本局名单只用于记录，不会拦人。");
+            Plugin.Log?.LogWarning("GameNetworkManager.ConnectionApproval not found: the approval stage cannot reject unlisted players; the lists only record this session.");
         }
 
         return method;
@@ -86,12 +88,12 @@ internal static class ConnectionApprovalPatch
                 // 认不出身份时不放人：本模组只有连接阶段这一道闸，放进房间就再也拦不住了
                 if (!Plugin.Cfg.RejectUnidentified.Value)
                 {
-                    Plugin.Log?.LogWarning($"连接阶段认不出对方身份（{source}），按配置放行；名单拦截对这个人不生效。");
+                    Plugin.Log?.LogWarning($"Could not identify the incoming player ({source}); allowed through per config, list blocking does not apply to them.");
                     return;
                 }
 
                 Reject(response, approved, UnidentifiedMessage);
-                Plugin.Log?.LogWarning($"连接阶段认不出对方身份（{source}），已拒绝这次连接。若好友被误拦，可在配置里关闭“认不出身份也拒绝”。");
+                Plugin.Log?.LogWarning($"Could not identify the incoming player ({source}); connection rejected. If a friend was wrongly blocked, turn off the reject-unidentified option.");
                 return;
             }
 
@@ -99,7 +101,7 @@ internal static class ConnectionApprovalPatch
             if (enforceBlacklist && Plugin.Blacklist != null && Plugin.Blacklist.TryGet(steamId, out BlacklistEntry banned))
             {
                 Reject(response, approved, BuildBlacklistMessage(banned.Reason));
-                Plugin.Log?.LogInfo($"已拒绝黑名单玩家连接：{steamId}（来源：{source}；原因：{(banned.Reason.Length == 0 ? "未填写" : banned.Reason)}）");
+                Plugin.Log?.LogInfo($"Rejected blacklisted connection: {steamId} (source: {source}; reason: {(banned.Reason.Length == 0 ? "none" : banned.Reason)})");
                 return;
             }
 
@@ -109,12 +111,12 @@ internal static class ConnectionApprovalPatch
             }
 
             Reject(response, approved, BuildWhitelistMessage());
-            Plugin.Log?.LogInfo($"已拒绝名单外玩家连接：{steamId}（来源：{source}）");
+            Plugin.Log?.LogInfo($"Rejected unlisted connection: {steamId} (source: {source})");
         }
         catch (Exception ex)
         {
             // 补丁自身出错绝不能让房主的游戏崩掉；这里放行并留痕，方便排查是谁没拦住
-            Plugin.Log?.LogWarning($"连接审批补丁异常，本次放行：{ex.Message}");
+            Plugin.Log?.LogWarning($"Connection approval patch error, allowing this connection through: {ex.Message}");
         }
     }
 
@@ -150,7 +152,7 @@ internal static class ConnectionApprovalPatch
             text = text.Substring(0, MaxReasonLength) + "…";
         }
 
-        return ClampMessage(head + " 原因：" + text);
+        return ClampMessage(head + Loc.T("reject.reasonPrefix") + text);
     }
 
     /// <summary>把配置里的提示规整一下：空字符串或全空格一律回落到默认提示。</summary>
@@ -176,7 +178,7 @@ internal static class ConnectionApprovalPatch
         _clientIdField ??= request.GetType().GetField("ClientNetworkId");
         if (_clientIdField != null && _clientIdField.GetValue(request) is ulong clientId && SteamIds.IsSteamId64(clientId))
         {
-            source = "客户端网络 ID";
+            source = "client network id";
             return clientId;
         }
 
@@ -187,14 +189,14 @@ internal static class ConnectionApprovalPatch
             ulong fromPayload = SteamIds.ExtractFromPayload(payload);
             if (fromPayload != 0UL)
             {
-                source = "连接载荷";
+                source = "connection payload";
                 return fromPayload;
             }
         }
 
         // 第三级：Steam 传输层里"房外的那条连接"就是这位正在握手的人
         ulong fromTransport = TransportSteamResolver.ResolveConnectingSteamId(out string detail);
-        source = string.IsNullOrEmpty(detail) ? "Steam 传输层" : "Steam 传输层：" + detail;
+        source = string.IsNullOrEmpty(detail) ? "Steam transport" : "Steam transport: " + detail;
         return fromTransport;
     }
 
@@ -216,7 +218,7 @@ internal static class ConnectionApprovalPatch
         }
         catch (Exception ex)
         {
-            Plugin.Log?.LogWarning($"写入拒绝理由失败（不影响拒绝本身）：{ex.Message}");
+            Plugin.Log?.LogWarning($"Failed to write the reject reason (the rejection itself still applies): {ex.Message}");
         }
     }
 }

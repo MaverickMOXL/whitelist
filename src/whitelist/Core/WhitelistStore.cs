@@ -1,8 +1,10 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+
+using whitelist.Localization;
 
 namespace whitelist.Core;
 
@@ -89,7 +91,7 @@ internal sealed class WhitelistStore
         }
         catch (Exception ex)
         {
-            Plugin.Log?.LogWarning($"读取 {ModInfo.WhitelistFileName} 失败：{ex.Message}");
+            Plugin.Log?.LogWarning($"Failed to read {ModInfo.WhitelistFileName}: {ex.Message}");
         }
     }
 
@@ -120,7 +122,7 @@ internal sealed class WhitelistStore
         _entries.Add(entry);
         _index[normalized] = entry;
         Save();
-        Plugin.Log?.LogInfo($"加入白名单：{cleanName}（{normalized}）");
+        Plugin.Log?.LogInfo($"Added to whitelist: {cleanName} ({normalized})");
         return true;
     }
 
@@ -136,7 +138,7 @@ internal sealed class WhitelistStore
         _index.Remove(normalized);
         _entries.Remove(entry);
         Save();
-        Plugin.Log?.LogInfo($"移出白名单：{entry.Name}（{normalized}）");
+        Plugin.Log?.LogInfo($"Removed from whitelist: {entry.Name} ({normalized})");
         return true;
     }
 
@@ -165,9 +167,9 @@ internal sealed class WhitelistStore
         try
         {
             StringBuilder builder = new StringBuilder(96 + (_entries.Count * 40));
-            builder.Append("# whitelist 模组 · 白名单（与插件 DLL 同目录）\n");
-            builder.Append("# 每行一个玩家：steamid | 昵称（昵称可省略，仅用于显示）\n");
-            builder.Append("# 也可以直接用面板按键登记，无需手写此文件\n");
+            builder.Append(Loc.T("header.whitelist.1"));
+            builder.Append(Loc.T("header.whitelist.2"));
+            builder.Append(Loc.T("header.whitelist.3"));
 
             for (int i = 0; i < _entries.Count; i++)
             {
@@ -185,7 +187,7 @@ internal sealed class WhitelistStore
         }
         catch (Exception ex)
         {
-            Plugin.Log?.LogWarning($"写入 {ModInfo.WhitelistFileName} 失败：{ex.Message}");
+            Plugin.Log?.LogWarning($"Failed to write {ModInfo.WhitelistFileName}: {ex.Message}");
         }
     }
 }

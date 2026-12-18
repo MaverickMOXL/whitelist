@@ -1,10 +1,11 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using GameNetcodeStuff;
 using UnityEngine;
 using whitelist.Core;
+using whitelist.Localization;
 
 namespace whitelist.UI;
 
@@ -113,7 +114,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
         StartOfRound? round = StartOfRound.Instance;
         if (round == null || round.localPlayerController == null)
         {
-            LogTip("进入游戏后才能打开白名单面板。", WarnHex);
+            LogTip(Loc.T("ui.tip.needInGame"), WarnHex);
             return;
         }
 
@@ -242,8 +243,8 @@ internal sealed class WhitelistPanel : MonoBehaviour
 
     private void DrawHeader(Rect header)
     {
-        GUI.Label(new Rect(header.x + 24f, header.y + 16f, 320f, 26f), "名单面板", UiSkin.Title);
-        GUI.Label(new Rect(header.x + 24f, header.y + 44f, 460f, 18f), "Whitelist · 白名单放人进来，黑名单把人挡在外面", UiSkin.Subtitle);
+        GUI.Label(new Rect(header.x + 24f, header.y + 16f, 320f, 26f), Loc.T("panel.title"), UiSkin.Title);
+        GUI.Label(new Rect(header.x + 24f, header.y + 44f, 460f, 18f), Loc.T("panel.subtitle"), UiSkin.Subtitle);
 
         // 标题左侧的强调竖条
         GUI.Box(new Rect(header.x + 16f, header.y + 18f, 3f, 24f), GUIContent.none, UiSkin.Divider);
@@ -252,8 +253,8 @@ internal sealed class WhitelistPanel : MonoBehaviour
         int blacklistCount = Plugin.Blacklist?.Count ?? 0;
         GUI.Label(
             new Rect(header.x + header.width - 420f, header.y + 20f, 340f, 20f),
-            $"白名单 <color=#{ColorUtility.ToHtmlStringRGB(AccentHex)}>{whitelistCount}</color> 人" +
-            $"　·　黑名单 <color=#{ColorUtility.ToHtmlStringRGB(WarnHex)}>{blacklistCount}</color> 人",
+            Loc.F("panel.count.whitelist", ColorUtility.ToHtmlStringRGB(AccentHex), whitelistCount) +
+            Loc.F("panel.count.blacklist", ColorUtility.ToHtmlStringRGB(WarnHex), blacklistCount),
             UiSkin.Meta);
 
         if (GUI.Button(new Rect(header.x + header.width - 58f, header.y + 18f, 34f, 30f), "×", UiSkin.Button))
@@ -264,7 +265,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
         // ── 暂停拦截勾选框 ────────────────────────────────────────────────
         bool paused = Plugin.Cfg.PauseIntercept.Value;
         Rect pauseRect = new Rect(header.x + 28f, header.y + HeaderHeight - 32f, 190f, 22f);
-        GUI.Label(pauseRect, "暂停名单拦截", UiSkin.Meta);
+        GUI.Label(pauseRect, Loc.T("cfg.pauseIntercept.name"), UiSkin.Meta);
         // IMGUI Checkbox：点击位置与标签对齐到左侧文字下方一点
         float chkX = header.x + 28f;
         float chkY = header.y + HeaderHeight - 18f;
@@ -279,8 +280,8 @@ internal sealed class WhitelistPanel : MonoBehaviour
             _pauseToggleSeen = paused;
             LogTip(
                 paused
-                    ? "已暂停名单拦截：白名单外玩家不再被拦，名单照旧保留。"
-                    : "已恢复名单拦截：白名单外玩家会重新被拒绝。",
+                    ? Loc.T("panel.pause.on")
+                    : Loc.T("panel.pause.off"),
                 paused ? GoodHex : InfoHex);
         }
 
@@ -299,10 +300,10 @@ internal sealed class WhitelistPanel : MonoBehaviour
 
         string[] labels =
         {
-            $"房间内玩家（{lobbyCount}）",
-            $"已记录玩家（{recordCount}）",
-            $"黑名单（{blacklistCount}）",
-            "设置",
+            Loc.F("tab.lobby", lobbyCount),
+            Loc.F("tab.records", recordCount),
+            Loc.F("tab.blacklist", blacklistCount),
+            Loc.T("tab.settings"),
         };
 
         for (int i = 0; i < labels.Length; i++)
@@ -351,7 +352,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
 
         GUI.Label(
             new Rect(canvas.x, canvas.y + 2f, canvas.width, 20f),
-            "这里的开关和 LethalConfig 是同一份配置，改哪边都一样，点一下立即生效。",
+            Loc.T("settings.intro"),
             UiSkin.Hint);
 
         float y = canvas.y + 32f;
@@ -359,24 +360,24 @@ internal sealed class WhitelistPanel : MonoBehaviour
         y = DrawSettingsGroup(
             canvas,
             y,
-            "1. 基础 / General",
+            Loc.T("settings.group.basic"),
             new[]
             {
-                ("记录玩家", Plugin.Cfg.RecordPlayers),
-                ("启用白名单", Plugin.Cfg.EnforceWhitelist),
-                ("启用黑名单", Plugin.Cfg.EnforceBlacklist),
-                ("记录房主自己", Plugin.Cfg.RecordHost),
-                ("名单提示", Plugin.Cfg.NotifyOnKick),
-                ("暂停名单拦截", Plugin.Cfg.PauseIntercept),
+                (Loc.T("cfg.recordPlayers.name"), Plugin.Cfg.RecordPlayers),
+                (Loc.T("cfg.enforceWhitelist.name"), Plugin.Cfg.EnforceWhitelist),
+                (Loc.T("cfg.enforceBlacklist.name"), Plugin.Cfg.EnforceBlacklist),
+                (Loc.T("cfg.recordHost.name"), Plugin.Cfg.RecordHost),
+                (Loc.T("cfg.notifyOnKick.name"), Plugin.Cfg.NotifyOnKick),
+                (Loc.T("cfg.pauseIntercept.name"), Plugin.Cfg.PauseIntercept),
             });
 
         y = DrawSettingsGroup(
             canvas,
             y + 8f,
-            "2. 高级 / Advanced",
+            Loc.T("settings.group.advanced"),
             new[]
             {
-                ("认不出身份也拒绝", Plugin.Cfg.RejectUnidentified),
+                (Loc.T("cfg.rejectUnidentified.name"), Plugin.Cfg.RejectUnidentified),
             });
 
         DrawMessageGroup(canvas, y + 8f);
@@ -390,19 +391,19 @@ internal sealed class WhitelistPanel : MonoBehaviour
     /// </summary>
     private float DrawMessageGroup(Rect body, float y)
     {
-        GUI.Label(new Rect(body.x, y, body.width, 24f), "3. 拦截提示 / Messages", UiSkin.Subtitle);
+        GUI.Label(new Rect(body.x, y, body.width, 24f), Loc.T("settings.group.messages"), UiSkin.Subtitle);
         y += 26f;
 
         GUI.Label(
             new Rect(body.x, y, body.width, 20f),
-            "被拦在门外的玩家看到的就是下面这两句；改完回车或点别处即保存，留空则使用默认提示。",
+            Loc.T("messages.intro"),
             UiSkin.Hint);
         y += 26f;
 
         y = DrawMessageField(
             body,
             y,
-            "白名单拦截提示（不在白名单里的玩家看到的）",
+            Loc.T("messages.whiteLabel"),
             "whiteRejectMessage",
             Plugin.Cfg.WhitelistRejectMessage,
             ref _whiteMessageEditing);
@@ -410,7 +411,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
         return DrawMessageField(
             body,
             y + 6f,
-            "黑名单拦截提示（拉黑时填的原因会接在这句后面）",
+            Loc.T("messages.blackLabel"),
             "blackRejectMessage",
             Plugin.Cfg.BlacklistRejectMessage,
             ref _blackMessageEditing);
@@ -481,8 +482,8 @@ internal sealed class WhitelistPanel : MonoBehaviour
         entry.Value = value;
         LogTip(
             value.Length == 0
-                ? $"{label}:已清空，将使用默认提示。"
-                : $"{label}:已保存。",
+                ? Loc.F("messages.tip.cleared", label)
+                : Loc.F("messages.tip.saved", label),
             value.Length == 0 ? WarnHex : GoodHex);
     }
 
@@ -513,7 +514,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
             // 按钮上直接写当前状态：启用 = 绿字，禁用 = 灰字
             Color backupColor = GUI.contentColor;
             GUI.contentColor = enabled ? GoodHex : UiSkin.TextMuted;
-            bool clicked = GUI.Button(rect, $"{label}:{(enabled ? "启用" : "禁用")}", UiSkin.Button);
+            bool clicked = GUI.Button(rect, Loc.F("settings.button", label, Loc.T(enabled ? "settings.enabled" : "settings.disabled")), UiSkin.Button);
             GUI.contentColor = backupColor;
 
             if (clicked)
@@ -542,13 +543,13 @@ internal sealed class WhitelistPanel : MonoBehaviour
             _pauseToggleSeen = value;
         }
 
-        LogTip($"{label}:已{(value ? "启用" : "禁用")}。", value ? GoodHex : WarnHex);
+        LogTip(Loc.F(value ? "ui.tip.enabled" : "ui.tip.disabled", label), value ? GoodHex : WarnHex);
     }
 
     private void DrawLobbyTab(Rect body)
     {
         // 顶部：拉黑原因输入条（写成一条，拉黑时一起存档）
-        GUI.Label(new Rect(body.x, body.y + 6f, 130f, 20f), "拉黑原因（可选）", UiSkin.Meta);
+        GUI.Label(new Rect(body.x, body.y + 6f, 130f, 20f), Loc.T("lobby.reasonLabel"), UiSkin.Meta);
         _blacklistReason = GUI.TextField(
             new Rect(body.x + 120f, body.y + 2f, body.width - 120f - 260f, 28f),
             _blacklistReason,
@@ -556,7 +557,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
             UiSkin.Field);
         GUI.Label(
             new Rect(body.xMax - 250f, body.y + 6f, 250f, 20f),
-            "点行内「拉黑」时一起写入",
+            Loc.T("lobby.reasonHint"),
             UiSkin.Meta);
 
         Rect listRect = new Rect(body.x, body.y + 40f, body.width, body.height - 40f);
@@ -567,8 +568,8 @@ internal sealed class WhitelistPanel : MonoBehaviour
             GUI.Label(
                 new Rect(listRect.x, listRect.y + (listRect.height * 0.4f), listRect.width, 22f),
                 LobbyService.IsHosting
-                    ? "房间里还没有其他玩家。等他们进来后，这里会自动出现。"
-                    : "当前不是房主。开一间自己的房间，才能在这里看到进房的玩家。",
+                    ? Loc.T("lobby.empty.hosting")
+                    : Loc.T("lobby.empty.notHosting"),
                 UiSkin.Hint);
             return;
         }
@@ -585,20 +586,20 @@ internal sealed class WhitelistPanel : MonoBehaviour
             bool whitelisted = Plugin.Whitelist != null && Plugin.Whitelist.Contains(player.SteamId);
             bool blacklisted = Plugin.Blacklist != null && Plugin.Blacklist.Contains(player.SteamId);
 
-            string nameLabel = string.IsNullOrEmpty(player.Name) ? "（未取名）" : player.Name;
+            string nameLabel = string.IsNullOrEmpty(player.Name) ? Loc.T("lobby.name.unnamed") : player.Name;
             if (player.IsHost)
             {
-                nameLabel += $"  <color=#{ColorUtility.ToHtmlStringRGB(AccentHex)}>房主</color>";
+                nameLabel += "  " + Loc.F("lobby.tag.host", ColorUtility.ToHtmlStringRGB(AccentHex));
             }
             else if (player.IsLocal)
             {
-                nameLabel += $"  <color=#{ColorUtility.ToHtmlStringRGB(InfoHex)}>你</color>";
+                nameLabel += "  " + Loc.F("lobby.tag.you", ColorUtility.ToHtmlStringRGB(InfoHex));
             }
 
             GUI.Label(new Rect(row.x + 16f, row.y + 8f, row.width - 470f, 22f), nameLabel, UiSkin.Name);
 
             string idLabel = player.SteamId == 0UL
-                ? "SteamID 尚未取到（玩家可能还在加载）"
+                ? Loc.T("lobby.steamid.pending")
                 : "SteamID " + player.SteamId;
 
             // 行尾小标记：这份列表不做任何过滤（活着的、死了的、游戏里被隐藏的都列出来），
@@ -606,20 +607,20 @@ internal sealed class WhitelistPanel : MonoBehaviour
             string marks = BuildLobbyMarks(player);
             if (marks.Length > 0)
             {
-                idLabel += "　" + marks;
+                idLabel += Loc.T("mark.sep") + marks;
             }
 
             GUI.Label(new Rect(row.x + 16f, row.y + 32f, row.width - 470f, 18f), idLabel, UiSkin.Meta);
 
             string status = blacklisted
-                ? $"<color=#{ColorUtility.ToHtmlStringRGB(WarnHex)}>黑名单</color>"
+                ? Loc.F("status.blacklisted", ColorUtility.ToHtmlStringRGB(WarnHex))
                 : whitelisted
-                    ? $"<color=#{ColorUtility.ToHtmlStringRGB(GoodHex)}>白名单</color>"
-                    : $"<color=#{ColorUtility.ToHtmlStringRGB(WarnHex)}>名单外</color>";
+                    ? Loc.F("status.whitelisted", ColorUtility.ToHtmlStringRGB(GoodHex))
+                    : Loc.F("status.outside", ColorUtility.ToHtmlStringRGB(WarnHex));
             GUI.Label(new Rect(row.x + row.width - 448f, row.y + 20f, 110f, 20f), status, UiSkin.Status);
 
             Rect toggleRect = new Rect(row.x + row.width - 330f, row.y + 16f, 122f, 30f);
-            string toggleLabel = whitelisted ? "移出白名单" : "加入白名单";
+            string toggleLabel = whitelisted ? Loc.T("btn.removeWhitelist") : Loc.T("btn.addWhitelist");
             if (GUI.Button(toggleRect, toggleLabel, whitelisted ? UiSkin.ButtonDanger : UiSkin.ButtonPrimary))
             {
                 ToggleWhitelist(player.SteamId, player.Name, whitelisted);
@@ -638,22 +639,22 @@ internal sealed class WhitelistPanel : MonoBehaviour
 
             if (canKick)
             {
-                string kickLabel = pending ? "确认踢出" : "踢出";
+                string kickLabel = pending ? Loc.T("btn.kickConfirm") : Loc.T("btn.kick");
                 if (GUI.Button(kickRect, kickLabel, pending ? UiSkin.ButtonDanger : UiSkin.Button))
                 {
                     if (!pending)
                     {
                         _kickConfirmSteamId = player.SteamId;
                         _kickConfirmUntil = Time.unscaledTime + 3f;
-                        LogTip($"再次点击“确认踢出”将把 {player.Name} 移出房间。", WarnHex);
+                        LogTip(Loc.F("lobby.tip.kickConfirm", player.Name), WarnHex);
                     }
                     else
                     {
                         _kickConfirmSteamId = 0UL;
                         if (LobbyService.TryKick(player.Controller, out string reason))
                         {
-                            LogTip($"{player.Name} {reason}。", GoodHex);
-                            LobbyService.Notify("白名单", $"{player.Name} 不在白名单中，已移出房间。");
+                            LogTip(Loc.F("lobby.tip.kickSuccess", player.Name, reason), GoodHex);
+                            LobbyService.Notify(Loc.T("notify.title.whitelist"), Loc.F("notify.kickBody", player.Name));
                             LobbyService.ForceRefresh();
                         }
                         else
@@ -665,13 +666,13 @@ internal sealed class WhitelistPanel : MonoBehaviour
             }
 
             bool blacklistPending = _blacklistConfirmSteamId == player.SteamId && Time.unscaledTime < _blacklistConfirmUntil;
-            string blacklistLabel = blacklistPending ? "确认拉黑" : "拉黑";
+            string blacklistLabel = blacklistPending ? Loc.T("btn.blacklistConfirm") : Loc.T("btn.blacklist");
 
             if (GUI.Button(blacklistRect, blacklistLabel, blacklistPending ? UiSkin.ButtonDanger : UiSkin.Button))
             {
                 if (player.SteamId == 0UL)
                 {
-                    LogTip("这名玩家还没取到 SteamID，稍等一下再操作。", WarnHex);
+                    LogTip(Loc.T("lobby.tip.noSteamId"), WarnHex);
                 }
                 else if (!blacklistPending)
                 {
@@ -679,7 +680,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
                     _blacklistConfirmUntil = Time.unscaledTime + 3f;
                     string why = _blacklistReason.Trim();
                     LogTip(
-                        $"再次点击“确认拉黑”将把 {player.Name} 写进黑名单{(why.Length == 0 ? string.Empty : "（原因：" + why + "）")}，他下次连接会被直接拒绝。",
+                        Loc.F("lobby.tip.blacklistConfirm", player.Name, why.Length == 0 ? string.Empty : Loc.F("lobby.tip.blacklistReasonPart", why)),
                         WarnHex);
                 }
                 else
@@ -707,20 +708,20 @@ internal sealed class WhitelistPanel : MonoBehaviour
 
         if (!player.InGameListVisible)
         {
-            marks.Add($"<color=#{warn}>游戏内列表不显示</color>");
+            marks.Add(Loc.F("mark.hiddenList", warn));
         }
 
         if (player.NameHidden)
         {
-            marks.Add($"<color=#{warn}>名字被隐藏</color>");
+            marks.Add(Loc.F("mark.nameHidden", warn));
         }
 
         if (player.IsDead)
         {
-            marks.Add($"<color=#{muted}>已死亡</color>");
+            marks.Add(Loc.F("mark.dead", muted));
         }
 
-        return marks.Count == 0 ? string.Empty : string.Join("　", marks);
+        return marks.Count == 0 ? string.Empty : string.Join(Loc.T("mark.sep"), marks);
     }
 
     private void DrawRecordTab(Rect body)
@@ -730,7 +731,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
 
         if (!string.IsNullOrEmpty(_search))
         {
-            if (GUI.Button(new Rect(searchRect.xMax + 8f, body.y + 3f, 60f, 26f), "清空", UiSkin.Button))
+            if (GUI.Button(new Rect(searchRect.xMax + 8f, body.y + 3f, 60f, 26f), Loc.T("records.clear"), UiSkin.Button))
             {
                 _search = string.Empty;
             }
@@ -739,7 +740,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
         FilterRecords();
         GUI.Label(
             new Rect(body.x + body.width - 300f, body.y + 6f, 300f, 20f),
-            string.IsNullOrEmpty(_search) ? $"共 {(Plugin.Players?.Count ?? 0)} 条记录" : $"匹配 {_filtered.Count} 条",
+            string.IsNullOrEmpty(_search) ? Loc.F("records.count.all", Plugin.Players?.Count ?? 0) : Loc.F("records.count.match", _filtered.Count),
             UiSkin.Meta);
 
         Rect listRect = new Rect(body.x, body.y + 42f, body.width, body.height - 42f);
@@ -749,8 +750,8 @@ internal sealed class WhitelistPanel : MonoBehaviour
             GUI.Label(
                 new Rect(listRect.x, listRect.y + (listRect.height * 0.4f), listRect.width, 22f),
                 string.IsNullOrEmpty(_search)
-                    ? "还没有记录。房主开局后，进入房间的玩家会自动写进 playerlist.txt。"
-                    : "没有匹配的玩家，换个关键字试试。",
+                    ? Loc.T("records.empty.none")
+                    : Loc.T("records.empty.noMatch"),
                 UiSkin.Hint);
             return;
         }
@@ -772,12 +773,12 @@ internal sealed class WhitelistPanel : MonoBehaviour
             string idLabel = "SteamID " + record.SteamId;
             if (blacklisted)
             {
-                idLabel += $"　<color=#{ColorUtility.ToHtmlStringRGB(WarnHex)}>已在黑名单</color>";
+                idLabel += Loc.F("status.inBlacklist", ColorUtility.ToHtmlStringRGB(WarnHex));
             }
 
             GUI.Label(new Rect(row.x + 16f, row.y + 32f, row.width - 460f, 18f), idLabel, UiSkin.Meta);
 
-            string detail = "记录时间：" + record.TimeText;
+            string detail = Loc.F("records.timeLabel", record.TimeText);
             string? note = record.BuildNote();
             if (note != null)
             {
@@ -787,13 +788,13 @@ internal sealed class WhitelistPanel : MonoBehaviour
             GUI.Label(new Rect(row.x + 16f, row.y + 50f, row.width - 350f, 18f), detail, UiSkin.Meta);
 
             Rect toggleRect = new Rect(row.x + row.width - 300f, row.y + 18f, 130f, 30f);
-            if (GUI.Button(toggleRect, whitelisted ? "移出白名单" : "加入白名单", whitelisted ? UiSkin.ButtonDanger : UiSkin.ButtonPrimary))
+            if (GUI.Button(toggleRect, whitelisted ? Loc.T("btn.removeWhitelist") : Loc.T("btn.addWhitelist"), whitelisted ? UiSkin.ButtonDanger : UiSkin.ButtonPrimary))
             {
                 ToggleWhitelist(record.SteamId, record.Name, whitelisted);
             }
 
             Rect blacklistRect = new Rect(row.x + row.width - 160f, row.y + 18f, 144f, 30f);
-            if (GUI.Button(blacklistRect, blacklisted ? "已在黑名单" : "加入黑名单", blacklisted ? UiSkin.ButtonDanger : UiSkin.Button))
+            if (GUI.Button(blacklistRect, blacklisted ? Loc.T("btn.inBlacklist") : Loc.T("btn.blacklist"), blacklisted ? UiSkin.ButtonDanger : UiSkin.Button))
             {
                 AddBlacklistRecord(record, blacklisted);
             }
@@ -810,14 +811,14 @@ internal sealed class WhitelistPanel : MonoBehaviour
         {
             GUI.Label(
                 new Rect(body.x, body.y + (body.height * 0.4f), body.width, 22f),
-                "黑名单是空的。到「房间内玩家」里点一下「拉黑」，那个人就会出现在这里。",
+                Loc.T("blacklist.empty"),
                 UiSkin.Hint);
             return;
         }
 
         GUI.Label(
             new Rect(body.x + body.width - 460f, body.y + 2f, 460f, 20f),
-            $"共 {entries.Count} 人 · 他们进房会被直接拦下，原因可以随时改",
+            Loc.F("blacklist.summary", entries.Count),
             UiSkin.Meta);
 
         Rect listRect = new Rect(body.x, body.y + 26f, body.width, body.height - 26f);
@@ -831,18 +832,18 @@ internal sealed class WhitelistPanel : MonoBehaviour
             Rect row = new Rect(0f, i * BlacklistRowHeight, listRect.width - 20f, BlacklistRowHeight - 8f);
             GUI.Box(row, GUIContent.none, (i % 2 == 0) ? UiSkin.Row : UiSkin.RowAlt);
 
-            string nameLabel = string.IsNullOrEmpty(entry.Name) ? "（无昵称）" : entry.Name;
+            string nameLabel = string.IsNullOrEmpty(entry.Name) ? Loc.T("blacklist.name.none") : entry.Name;
             GUI.Label(new Rect(row.x + 16f, row.y + 8f, row.width - 260f, 22f), nameLabel, UiSkin.Name);
 
             string meta = "SteamID " + entry.SteamId;
             if (!string.IsNullOrEmpty(entry.TimeText))
             {
-                meta += "　·　拉黑于 " + entry.TimeText;
+                meta += Loc.T("mark.sep") + Loc.F("blacklist.timeLabel", entry.TimeText);
             }
 
             GUI.Label(new Rect(row.x + 16f, row.y + 31f, row.width - 260f, 18f), meta, UiSkin.Meta);
 
-            GUI.Label(new Rect(row.x + 16f, row.y + 54f, 44f, 24f), "原因", UiSkin.Meta);
+            GUI.Label(new Rect(row.x + 16f, row.y + 54f, 44f, 24f), Loc.T("blacklist.reason"), UiSkin.Meta);
 
             string current = _reasonEdits.TryGetValue(entry.SteamId, out string? buffered) ? buffered : entry.Reason;
             string typed = GUI.TextField(new Rect(row.x + 60f, row.y + 50f, row.width - 292f, 26f), current, ReasonMaxLength, UiSkin.Field);
@@ -851,21 +852,21 @@ internal sealed class WhitelistPanel : MonoBehaviour
                 _reasonEdits[entry.SteamId] = typed;
             }
 
-            if (GUI.Button(new Rect(row.x + row.width - 216f, row.y + 49f, 96f, 28f), "保存备注", UiSkin.ButtonPrimary))
+            if (GUI.Button(new Rect(row.x + row.width - 216f, row.y + 49f, 96f, 28f), Loc.T("blacklist.save"), UiSkin.ButtonPrimary))
             {
                 if (Plugin.Blacklist != null && Plugin.Blacklist.SetReason(entry.SteamId, typed))
                 {
-                    LogTip($"{nameLabel} 的拉黑原因已保存。", GoodHex);
+                    LogTip(Loc.F("blacklist.tip.saved", nameLabel), GoodHex);
                 }
 
                 _reasonEdits.Remove(entry.SteamId);
             }
 
-            if (GUI.Button(new Rect(row.x + row.width - 112f, row.y + 49f, 96f, 28f), "解除拉黑", UiSkin.ButtonDanger))
+            if (GUI.Button(new Rect(row.x + row.width - 112f, row.y + 49f, 96f, 28f), Loc.T("blacklist.remove"), UiSkin.ButtonDanger))
             {
                 if (Plugin.Blacklist != null && Plugin.Blacklist.Remove(entry.SteamId))
                 {
-                    LogTip($"{nameLabel} 已解除拉黑，之后可以正常进房。", GoodHex);
+                    LogTip(Loc.F("blacklist.tip.removed", nameLabel), GoodHex);
                     _reasonEdits.Remove(entry.SteamId);
                     removed = true;
                 }
@@ -886,11 +887,11 @@ internal sealed class WhitelistPanel : MonoBehaviour
         GUI.Box(new Rect(footer.x + 20f, footer.y + 8f, footer.width - 40f, 1f), GUIContent.none, UiSkin.Divider);
 
         // ── 提示状态行：拉黑成功 / 加白名单 / 踢出结果等反馈都固定显示在这里 ──
-        GUI.Label(new Rect(footer.x + 22f, footer.y + 18f, 84f, 20f), "提示状态", UiSkin.Meta);
+        GUI.Label(new Rect(footer.x + 22f, footer.y + 18f, 84f, 20f), Loc.T("footer.label"), UiSkin.Meta);
 
         bool fresh = !string.IsNullOrEmpty(_notice) && Time.unscaledTime < _noticeUntil;
         string tipText = string.IsNullOrEmpty(_notice)
-            ? "还没有操作记录。拉黑、踢出、增删名单的结果会显示在这一行。"
+            ? Loc.T("footer.empty")
             : _notice;
 
         Color tipColor = fresh ? _noticeColor : UiSkin.TextMuted; // 过期后淡成灰色，仍留着上一次结果
@@ -913,13 +914,13 @@ internal sealed class WhitelistPanel : MonoBehaviour
         int blacklisted = Plugin.Blacklist?.Count ?? 0;
         GUI.Label(
             new Rect(footer.x + 22f, footer.y + 58f, 470f, 20f),
-            $"playerlist.txt：{records} 条　·　whitelist.txt：{whitelisted} 人　·　blacklist.txt：{blacklisted} 人",
+            Loc.F("footer.stats", records, whitelisted, blacklisted),
             UiSkin.Footer);
 
         string path = ModInfo.ModDirectory;
         GUI.Label(new Rect(footer.x + 22f, footer.y + 80f, 470f, 18f), path, UiSkin.Meta);
 
-        if (GUI.Button(new Rect(footer.x + footer.width - 148f, footer.y + 16f, 126f, 30f), "打开模组目录", UiSkin.Button))
+        if (GUI.Button(new Rect(footer.x + footer.width - 148f, footer.y + 16f, 126f, 30f), Loc.T("footer.openDir"), UiSkin.Button))
         {
             OpenModDirectory();
         }
@@ -936,7 +937,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
 
         if (steamId == 0UL)
         {
-            LogTip("这名玩家还没取到 SteamID，稍等一下再操作。", WarnHex);
+            LogTip(Loc.T("lobby.tip.noSteamId"), WarnHex);
             return;
         }
 
@@ -944,12 +945,12 @@ internal sealed class WhitelistPanel : MonoBehaviour
         {
             if (Plugin.Whitelist.Remove(steamId))
             {
-                LogTip($"{name} 已移出白名单。", WarnHex);
+                LogTip(Loc.F("action.whitelist.removed", name), WarnHex);
             }
         }
         else if (Plugin.Whitelist.Add(steamId, name))
         {
-            LogTip($"{name} 已加入白名单。", GoodHex);
+            LogTip(Loc.F("action.whitelist.added", name), GoodHex);
         }
     }
 
@@ -961,17 +962,17 @@ internal sealed class WhitelistPanel : MonoBehaviour
     {
         if (Plugin.Blacklist == null)
         {
-            LogTip("黑名单仓库还没准备好，稍后再试。", WarnHex);
+            LogTip(Loc.T("action.blacklist.noStore"), WarnHex);
             return;
         }
 
         if (player.SteamId == 0UL)
         {
-            LogTip("这名玩家还没取到 SteamID，稍等一下再操作。", WarnHex);
+            LogTip(Loc.T("lobby.tip.noSteamId"), WarnHex);
             return;
         }
 
-        string nameLabel = string.IsNullOrEmpty(player.Name) ? "该玩家" : player.Name;
+        string nameLabel = string.IsNullOrEmpty(player.Name) ? Loc.T("action.blacklist.thisPlayer") : player.Name;
         string reason = _blacklistReason.Trim();
         bool added = Plugin.Blacklist.Add(player.SteamId, player.Name, reason);
         _reasonEdits.Remove(player.SteamId);
@@ -979,14 +980,14 @@ internal sealed class WhitelistPanel : MonoBehaviour
 
         // 同一个人不能既在白名单又在黑名单里互相打架，拉黑时顺手把白名单清掉
         bool removedFromWhitelist = Plugin.Whitelist != null && Plugin.Whitelist.Remove(player.SteamId);
-        string tail = removedFromWhitelist ? "（同时移出白名单）" : string.Empty;
+        string tail = removedFromWhitelist ? Loc.T("action.blacklist.tailRemoved") : string.Empty;
         bool stillInside = player.Controller != null && LobbyService.IsHosting;
 
         LogTip(
-            $"{nameLabel} 已写入黑名单{tail}{(added ? string.Empty : "（原本就在名单里，原因已更新）")}，他下次连接会被直接拒绝。"
-            + (stillInside ? "他现在还在房里，需要的话点一下「踢出」。" : string.Empty),
+            Loc.F("action.blacklist.done", nameLabel, tail, added ? string.Empty : Loc.T("action.blacklist.alreadyIn"))
+            + (stillInside ? Loc.T("action.blacklist.stillInside") : string.Empty),
             GoodHex);
-        Plugin.Log?.LogInfo($"已写入黑名单：{nameLabel}（{player.SteamId}）{tail}");
+        Plugin.Log?.LogInfo($"Blacklisted: {nameLabel} ({player.SteamId}){tail}");
     }
 
     /// <summary>从「已记录玩家」里直接拉黑/解除拉黑（不需要人在房间里）。</summary>
@@ -1001,7 +1002,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
         {
             if (Plugin.Blacklist.Remove(record.SteamId))
             {
-                LogTip($"{record.Name} 已解除拉黑。", GoodHex);
+                LogTip(Loc.F("action.blacklist.recordRemoved", record.Name), GoodHex);
                 _reasonEdits.Remove(record.SteamId);
             }
 
@@ -1011,7 +1012,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
         if (Plugin.Blacklist.Add(record.SteamId, record.Name, _blacklistReason.Trim()))
         {
             bool removedFromWhitelist = Plugin.Whitelist != null && Plugin.Whitelist.Remove(record.SteamId);
-            LogTip($"{record.Name} 已加入黑名单{(removedFromWhitelist ? "（同时移出白名单）" : string.Empty)}。", WarnHex);
+            LogTip(Loc.F("action.blacklist.recordAdded", record.Name, removedFromWhitelist ? Loc.T("action.blacklist.tailRemoved") : string.Empty), WarnHex);
             LobbyService.ForceRefresh();
         }
     }
@@ -1022,11 +1023,11 @@ internal sealed class WhitelistPanel : MonoBehaviour
         {
             string path = ModInfo.ModDirectory.Replace('\\', '/');
             Application.OpenURL("file:///" + path);
-            LogTip("已在资源管理器打开模组目录。", UiSkin.TextMuted);
+            LogTip(Loc.T("footer.tip.opened"), UiSkin.TextMuted);
         }
         catch (Exception ex)
         {
-            LogTip("打开目录失败：" + ex.Message, WarnHex);
+            LogTip(Loc.F("footer.tip.openFailed", ex.Message), WarnHex);
         }
     }
 

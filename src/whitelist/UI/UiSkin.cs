@@ -1,4 +1,4 @@
-// whitelist v1.1.0 · 作者：BiliBiliMOXL
+// whitelist v1.1.6 · 作者：BiliBiliMOXL
 using System;
 using UnityEngine;
 
@@ -249,27 +249,46 @@ internal static class UiSkin
     }
 
     /// <summary>
-    /// 找一个能显示汉字的字体：先按常见中文字体名直接创建，再遍历系统字体名里含 CJK 关键字的条目。
-    /// 全部失败返回 null（此时用 Unity 内置字体，英文仍可读）。
+    /// 找一个能同时显示中文、日文、韩文、俄文的字体。
+    ///
+    /// 做法：先按"字体链"申请一次（Unity 的动态字体在某个字体缺字形时，会按数组顺序往后面的字体找），
+    /// 这样中日韩俄混排也不会出现方块；字体链建不出来再逐个名字试，
+    /// 最后遍历系统字体名用关键字兜底。全部失败返回 null（此时用内置字体，至少英文可读）。
     /// </summary>
     private static Font? ResolveFont()
     {
+        // 顺序有讲究：先中文（最常用），再韩文（Malgun Gothic）、日文（Yu Gothic / Meiryo），最后西里尔
         string[] preferred =
         {
             "Microsoft YaHei UI",
             "Microsoft YaHei",
             "微软雅黑",
-            "Source Han Sans CN",
+            "Malgun Gothic",
+            "Yu Gothic UI",
+            "Meiryo",
+            "メイリオ",
+            "MS Gothic",
             "Noto Sans CJK SC",
+            "Noto Sans CJK JP",
+            "Noto Sans CJK KR",
             "Noto Sans SC",
+            "Source Han Sans CN",
             "PingFang SC",
             "Hiragino Sans GB",
+            "Segoe UI",
+            "Tahoma",
             "SimHei",
             "黑体",
             "SimSun",
             "WenQuanYi Micro Hei",
             "Arial Unicode MS",
         };
+
+        Font? chain = TryCreateChain(preferred);
+        if (chain != null)
+        {
+            return chain;
+        }
 
         for (int i = 0; i < preferred.Length; i++)
         {
@@ -290,7 +309,14 @@ internal static class UiSkin
                     || candidate.IndexOf("雅黑", StringComparison.Ordinal) >= 0
                     || candidate.IndexOf("Hei", StringComparison.OrdinalIgnoreCase) >= 0
                     || candidate.IndexOf("CJK", StringComparison.OrdinalIgnoreCase) >= 0
-                    || candidate.IndexOf("Song", StringComparison.OrdinalIgnoreCase) >= 0)
+                    || candidate.IndexOf("Song", StringComparison.OrdinalIgnoreCase) >= 0
+                    || candidate.IndexOf("Gothic", StringComparison.OrdinalIgnoreCase) >= 0
+                    || candidate.IndexOf("Mincho", StringComparison.OrdinalIgnoreCase) >= 0
+                    || candidate.IndexOf("Meiryo", StringComparison.OrdinalIgnoreCase) >= 0
+                    || candidate.IndexOf("Malgun", StringComparison.OrdinalIgnoreCase) >= 0
+                    || candidate.IndexOf("Gulim", StringComparison.OrdinalIgnoreCase) >= 0
+                    || candidate.IndexOf("Batang", StringComparison.OrdinalIgnoreCase) >= 0
+                    || candidate.IndexOf("Nanum", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     Font? font = TryCreate(candidate);
                     if (font != null)
@@ -306,6 +332,21 @@ internal static class UiSkin
         }
 
         return null;
+    }
+
+    /// <summary>申请一条字体链：某个字体缺字形时，Unity 会按数组顺序往后面的字体找。</summary>
+    private static Font? TryCreateChain(string[] names)
+    {
+        try
+        {
+            Font font = Font.CreateDynamicFontFromOSFont(names, 16);
+            // 名称能取到才认为真的建成了，避免拿到一个空字体让面板整体变成空白
+            return string.IsNullOrEmpty(font.name) ? null : font;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private static Font? TryCreate(string name)
