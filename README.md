@@ -5,7 +5,7 @@
 **简体中文** · [English](https://github.com/MaverickMOXL/whitelist/blob/main/README.en.md) · [日本語](https://github.com/MaverickMOXL/whitelist/blob/main/README.ja.md) · [한국어](https://github.com/MaverickMOXL/whitelist/blob/main/README.ko.md) · [Русский](https://github.com/MaverickMOXL/whitelist/blob/main/README.ru.md)
 
 ![release](https://img.shields.io/github/v/release/MaverickMOXL/whitelist?style=flat-square&label=release)
-![version](https://img.shields.io/badge/version-1.1.6-4c8bf5?style=flat-square)
+![version](https://img.shields.io/badge/version-1.1.7-4c8bf5?style=flat-square)
 ![languages](https://img.shields.io/badge/i18n-zh%20%7C%20en%20%7C%20ja%20%7C%20ko%20%7C%20ru-9b59b6?style=flat-square)
 ![bepinex](https://img.shields.io/badge/BepInEx-5.4.2305%2B-brightgreen?style=flat-square)
 ![license](https://img.shields.io/github/license/MaverickMOXL/whitelist?style=flat-square)
@@ -25,7 +25,7 @@
 | --- | --- |
 | [它解决什么问题](#它解决什么问题) | 为什么判定依据是 SteamID 而不是昵称 |
 | [三步上手](#三步上手) | 从装好模组到成功拦截的最短路径 |
-| [功能详解](#功能详解) | 六个功能点逐条讲清楚 |
+| [功能详解](#功能详解) | 七个功能点逐条讲清楚 |
 | [界面语言](#7-界面语言多语言支持) | 五种语言怎么切、哪些地方会跟着变 |
 | [配置项](#配置项) | 全部开关、默认值与作用 |
 | [数据文件](#数据文件) | 三个 txt 的格式与手写方式 |
@@ -96,11 +96,12 @@ whitelist 换了个判定依据——**SteamID64**：
 
 ### 3. 名单面板
 
-按快捷键呼出，深色简洁风格，四个标签页：
+按快捷键呼出，深色简洁风格，五个标签页：
 
 | 标签页 | 你能做的事 |
 | --- | --- |
 | **房间内玩家** | 看当前房间里所有人（标出「房主」「你」「白名单 / 黑名单 / 名单外」）、看 SteamID、一键加入或移出白名单、手动请出房间（需点两次确认）、**「拉黑」一键写进黑名单，他下次连接直接被拒绝** |
+| **Steam 好友** | 点一次按钮读取当前 Steam 账号的好友与和你同群的人，每行可一键加入白名单或黑名单；不点不读，读取本身不改名单 |
 | **已记录玩家** | 翻历史记录（`playerlist.txt` 里的所有人）、按昵称或 SteamID 搜索、批量把老熟人加进白名单，也可以直接把某个历史玩家拉黑 / 解除拉黑 |
 | **黑名单** | 看所有被拉黑的人、看到拉黑时间和原因、随时改原因并保存、随时「解除拉黑」 |
 | **设置** | 记录玩家、启用白名单、启用黑名单、暂停名单拦截这些开关全搬进来了，按钮上直接写着「启用 / 禁用」，点一下立即生效；还能直接编辑白名单、黑名单各自的拦截提示 |
@@ -205,6 +206,31 @@ whitelist 换了个判定依据——**SteamID64**：
 
 > 小提示：字体是按「中文 → 日文 → 韩文 → 西文」的顺序自动挑系统字体链的，所以切到日文、韩文、俄文不会出现豆腐块。
 > 万一系统里一个中日韩字体都没有（极少数精简版系统），面板文字会显示成方框，装一个「微软雅黑」或「Noto Sans CJK」即可。
+
+---
+
+### 8. Steam 好友与同群成员：手动读取，一键入名单
+
+新开一局，最烦的是「我知道他是朋友，但记不住那串 SteamID」。这一版加了 **Steam 好友** 标签页，把「读好友」从 Steam 客户端搬进了面板：
+
+| 步骤 | 操作 | 结果 |
+| --- | --- | --- |
+| 1 | 打开面板 → **Steam 好友** 标签页 | 默认只显示一句「尚未读取」，不会自己去读 |
+| 2 | 点右上角 **「读取我的 Steam 好友」** | 读当前登录 Steam 账号的好友；读过一次后按钮变成 **「重新读取」** |
+| 3 | 在某人那一行点 **「加入白名单」** 或 **「加入黑名单」** | 写进 `whitelist.txt` / `blacklist.txt` 并立即生效；想反悔点同位置的 **「移出白名单」** |
+
+要点：
+
+- **只在你点按钮时读取**。开房、进游戏、后台挂机都不会自动拉好友，不点就没有任何 Steam 请求。
+- 每行显示昵称、SteamID、来源标记（`好友` / `同群`）和当前名单状态（白名单 / 黑名单）；已经在名单里的人会直接标出来，按钮变成「移出白名单」，不会重复写。
+- 顶部状态行给统计：好友几人、其中与你同群几人、合计几条；一条都没读到时，会说明是好友列表为空还是账号离线。
+- 读取本身**不动名单**：只把名字和 SteamID 列出来，加不加、拉不拉，全靠你自己点。
+
+**名单优先级**：黑名单优先于白名单。点「加入黑名单」时，同一个 SteamID 会同时从白名单移除，避免一个人既在白名单又在黑名单；反过来要把黑名单里的人放回来，先去黑名单页解除拉黑，再加入白名单。
+
+**群组能力的限制（先说清楚）**：Steamworks 这层封装只给得到「某人是否与我同处某个 Steam 群组」这一层判定，既没有「我加入了哪些群组」的成员名单接口，也无法按群组列出完整成员。所以这一页给的是 **你的好友 + 与你同处至少一个群组的人**，不是某个群的全体名单；同群也不代表对方是好友。要精确管理某个群的人，仍然照老办法按 SteamID 手动加。
+
+> Steam 没启动或账号没登录时，页面会提示「Steam 客户端还没准备好」，登录后再点一次即可。
 
 ---
 
@@ -319,4 +345,4 @@ A：不会。模组永远跳过本机玩家；「拉黑」按钮也不会出现�
 
 ---
 
-**作者**：BiliBiliMOXL　|　**版本**：1.1.6　|　**许可**：见 [LICENSE](LICENSE)
+**作者**：BiliBiliMOXL　|　**版本**：1.1.7　|　**许可**：见 [LICENSE](LICENSE)

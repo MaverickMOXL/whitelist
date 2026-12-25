@@ -1,4 +1,4 @@
-// whitelist v1.1.6 · 作者：BiliBiliMOXL
+// whitelist v1.1.7 · 作者：BiliBiliMOXL
 using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
@@ -10,8 +10,9 @@ using whitelist.Localization;
 namespace whitelist.UI;
 
 /// <summary>
-/// 名单面板：IMGUI 绘制，四个标签页。
+/// 名单面板：IMGUI 绘制，五个标签页。
 ///  - 房间内玩家：当前在房间里的人，一键加入/移出白名单、手动踢出，或者“拉黑”（写进黑名单，他下次连接直接被拒绝）；
+///  - Steam 好友：点一次按钮才去读当前登录账号的好友与同群成员，可一键加入白名单 / 黑名单，已在名单里的会直接标出来；
 ///  - 已记录玩家：playerlist.txt 里的历史玩家，支持搜索，同样可以一键纳入白名单；
 ///  - 黑名单：blacklist.txt 里的玩家，可以改原因、解除拉黑；
 ///  - 设置：模组自己的开关都放在这里，按钮上直接写着当前是启用还是禁用，点一下切换（和 LethalConfig 同一份配置）。
@@ -34,6 +35,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
     private const float FooterHeight = 112f;
 
     private const float LobbyRowHeight = 68f;
+    private const float SteamRowHeight = 64f;
     private const float RecordRowHeight = 76f;
     private const float BlacklistRowHeight = 88f;
 
@@ -292,7 +294,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
     private void DrawTabs(Rect tabs)
     {
         float gap = 8f;
-        float width = (tabs.width - (gap * 3f)) / 4f;
+        float width = (tabs.width - (gap * 4f)) / 5f;
 
         int lobbyCount = LobbyService.Players.Count;
         int recordCount = Plugin.Players?.Count ?? 0;
@@ -301,6 +303,7 @@ internal sealed class WhitelistPanel : MonoBehaviour
         string[] labels =
         {
             Loc.F("tab.lobby", lobbyCount),
+            Loc.T("tab.steam"),
             Loc.F("tab.records", recordCount),
             Loc.F("tab.blacklist", blacklistCount),
             Loc.T("tab.settings"),
@@ -325,15 +328,135 @@ internal sealed class WhitelistPanel : MonoBehaviour
                 DrawLobbyTab(body);
                 break;
             case 1:
-                DrawRecordTab(body);
+                DrawSteamTab(body);
                 break;
             case 2:
+                DrawRecordTab(body);
+                break;
+            case 3:
                 DrawBlacklistTab(body);
                 break;
             default:
                 DrawSettingsTab(body);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Steam 好友页：进面板不读任何东西，玩家点一次按钮后才去问 Steam 要好友与同群成员，
+    /// 结果只放内存（谁进名单仍由 whitelist.txt / blacklist.txt 决定）。
+    /// 每一行都能一键进白名单或黑名单，已经在这两份名单里的直接用状态字标出来。
+    /// 群组方面：现有 Steamworks 封装只有“与我同群”这一个公开判定，没有“按群组列成员”的入口，
+    /// 所以列表给的是「好友中与我同处至少一个群组的人」，并把这条限制写在界面上。
+    /// </summary>
+    private void DrawSteamTab(Rect body)
+    {
+        GUI.Label(new Rect(body.x, body.y + 2f, body.width - 250f, 34f), Loc.T("steam.intro"), UiSkin.TipText);
+
+        string fetchLabel = SteamSocial.HasFetched ? Loc.T("steam.btn.refresh") : Loc.T("steam.btn.fetch");
+        if (GUI.Button(
+                new Rect(body.xMax - 236f, body.y + 2f, 236f, 32f),
+                fetchLabel,
+                SteamSocial.HasFetched ? UiSkin.Button : UiSkin.ButtonPrimary))
+        {
+            FetchSteamSocial();
+        }
+
+        float y = body.y + 40f;
+
+        // 状态行：没读过就讲明白“要你点一次”，读失败就摊开原因
+        if (SteamSocial.ErrorKey is string errorKey)
+        {
+            string message = errorKey == "steam.err.failed" && !string.IsNullOrEmpty(SteamSocial.ErrorDetail)
+                ? Loc.F(errorKey, SteamSocial.ErrorDetail!)
+                : Loc.T(errorKey);
+
+            Color backup = GUI.contentColor;
+            GUI.contentColor = WarnHex;
+            GUI.Label(new Rect(body.x, y, body.width, 18f), message, UiSkin.Meta);
+            GUI.contentColor = backup;
+        }
+        else if (SteamSocial.HasFetched)
+        {
+            GUI.Label(
+                new Rect(body.x, y, body.width, 18f),
+                Loc.F("steam.status.summary", SteamSocial.FriendCount, SteamSocial.ClanMemberCount, SteamSocial.Entries.Count),
+                UiSkin.Meta);
+        }
+        else
+        {
+            GUI.Label(new Rect(body.x, y, body.width, 18f), Loc.T("steam.status.notFetched"), UiSkin.Meta);
+        }
+
+        GUI.Label(new Rect(body.x, y + 22f, body.width, 34f), Loc.T("steam.limit.note"), UiSkin.TipText);
+
+        Rect listRect = new Rect(body.x, y + 62f, body.width, body.yMax - (y + 62f));
+        IReadOnlyList<SteamSocialEntry> entries = SteamSocial.Entries;
+
+        if (entries.Count == 0)
+        {
+            GUI.Label(
+                new Rect(listRect.x, listRect.y + (listRect.height * 0.4f), listRect.width, 22f),
+                SteamSocial.HasFetched ? Loc.T("steam.empty.none") : Loc.T("steam.empty.notFetched"),
+                UiSkin.Hint);
+            return;
+        }
+
+        float contentHeight = entries.Count * SteamRowHeight;
+        _scroll = GUI.BeginScrollView(listRect, _scroll, new Rect(0f, 0f, listRect.width - 18f, contentHeight));
+
+        for (int i = 0; i < entries.Count; i++)
+        {
+            SteamSocialEntry entry = entries[i];
+            Rect row = new Rect(0f, i * SteamRowHeight, listRect.width - 20f, SteamRowHeight - 8f);
+            GUI.Box(row, GUIContent.none, (i % 2 == 0) ? UiSkin.Row : UiSkin.RowAlt);
+
+            bool whitelisted = Plugin.Whitelist != null && Plugin.Whitelist.Contains(entry.SteamId);
+            bool blacklisted = Plugin.Blacklist != null && Plugin.Blacklist.Contains(entry.SteamId);
+
+            string nameLabel = string.IsNullOrEmpty(entry.Name) ? Loc.T("lobby.name.unnamed") : entry.Name;
+            GUI.Label(new Rect(row.x + 16f, row.y + 8f, row.width - 470f, 22f), nameLabel, UiSkin.Name);
+
+            // 来源标记：好友 / 同群，两者可以同时成立
+            string marks = entry.IsFriend ? Loc.T("steam.tag.friend") : string.Empty;
+            if (entry.IsClanMember)
+            {
+                marks = marks.Length == 0
+                    ? Loc.T("steam.tag.clan")
+                    : marks + "/" + Loc.T("steam.tag.clan");
+            }
+
+            string idLabel = "SteamID " + entry.SteamId;
+            if (marks.Length > 0)
+            {
+                idLabel += Loc.T("mark.sep") + marks;
+            }
+
+            GUI.Label(new Rect(row.x + 16f, row.y + 32f, row.width - 470f, 18f), idLabel, UiSkin.Meta);
+
+            string status = blacklisted
+                ? Loc.F("status.blacklisted", ColorUtility.ToHtmlStringRGB(WarnHex))
+                : whitelisted
+                    ? Loc.F("status.whitelisted", ColorUtility.ToHtmlStringRGB(GoodHex))
+                    : Loc.F("status.outside", ColorUtility.ToHtmlStringRGB(WarnHex));
+            GUI.Label(new Rect(row.x + row.width - 448f, row.y + 18f, 110f, 20f), status, UiSkin.Status);
+
+            Rect toggleRect = new Rect(row.x + row.width - 330f, row.y + 14f, 122f, 30f);
+            string toggleLabel = whitelisted ? Loc.T("btn.removeWhitelist") : Loc.T("btn.addWhitelist");
+            if (GUI.Button(toggleRect, toggleLabel, whitelisted ? UiSkin.ButtonDanger : UiSkin.ButtonPrimary))
+            {
+                ToggleWhitelist(entry.SteamId, entry.Name, whitelisted);
+            }
+
+            Rect blacklistRect = new Rect(row.x + row.width - 200f, row.y + 14f, 104f, 30f);
+            string blacklistLabel = blacklisted ? Loc.T("btn.inBlacklist") : Loc.T("btn.blacklist");
+            if (GUI.Button(blacklistRect, blacklistLabel, blacklisted ? UiSkin.ButtonDanger : UiSkin.Button))
+            {
+                BlacklistSteamEntry(entry, blacklisted);
+            }
+        }
+
+        GUI.EndScrollView();
     }
 
     /// <summary>
@@ -1013,6 +1136,61 @@ internal sealed class WhitelistPanel : MonoBehaviour
         {
             bool removedFromWhitelist = Plugin.Whitelist != null && Plugin.Whitelist.Remove(record.SteamId);
             LogTip(Loc.F("action.blacklist.recordAdded", record.Name, removedFromWhitelist ? Loc.T("action.blacklist.tailRemoved") : string.Empty), WarnHex);
+            LobbyService.ForceRefresh();
+        }
+    }
+
+    /// <summary>点按钮才触发的一次性读取；成功/失败都只用一条提示反馈，不进日志刷屏。</summary>
+    private void FetchSteamSocial()
+    {
+        SteamSocial.Refresh();
+        _scroll = Vector2.zero;
+
+        if (SteamSocial.ErrorKey is string errorKey)
+        {
+            string message = errorKey == "steam.err.failed" && !string.IsNullOrEmpty(SteamSocial.ErrorDetail)
+                ? Loc.F(errorKey, SteamSocial.ErrorDetail!)
+                : Loc.T(errorKey);
+            LogTip(message, WarnHex);
+            return;
+        }
+
+        LogTip(Loc.F("steam.tip.fetched", SteamSocial.FriendCount, SteamSocial.ClanMemberCount), GoodHex);
+        Plugin.Log?.LogInfo(
+            $"Steam social fetched: friends={SteamSocial.FriendCount}, clanMateFriends={SteamSocial.ClanMemberCount}, " +
+            $"entries={SteamSocial.Entries.Count}");
+    }
+
+    /// <summary>Steam 好友页里按条目拉黑/解除拉黑：和房间玩家那条路径无关，只按 SteamID 办事。</summary>
+    private void BlacklistSteamEntry(SteamSocialEntry entry, bool blacklisted)
+    {
+        if (Plugin.Blacklist == null)
+        {
+            LogTip(Loc.T("action.blacklist.noStore"), WarnHex);
+            return;
+        }
+
+        string nameLabel = string.IsNullOrEmpty(entry.Name) ? Loc.T("action.blacklist.thisPlayer") : entry.Name;
+
+        if (blacklisted)
+        {
+            if (Plugin.Blacklist.Remove(entry.SteamId))
+            {
+                LogTip(Loc.F("action.blacklist.recordRemoved", nameLabel), GoodHex);
+                _reasonEdits.Remove(entry.SteamId);
+            }
+
+            return;
+        }
+
+        // 这里的拉黑不带原因（原因只在「房间内玩家」页填写），所以传空串
+        if (Plugin.Blacklist.Add(entry.SteamId, entry.Name, string.Empty))
+        {
+            // 同一个人不能既在白名单又在黑名单里互相打架
+            bool removedFromWhitelist = Plugin.Whitelist != null && Plugin.Whitelist.Remove(entry.SteamId);
+            LogTip(
+                Loc.F("action.blacklist.recordAdded", nameLabel, removedFromWhitelist ? Loc.T("action.blacklist.tailRemoved") : string.Empty),
+                WarnHex);
             LobbyService.ForceRefresh();
         }
     }

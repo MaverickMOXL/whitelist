@@ -5,7 +5,7 @@
 [简体中文](https://github.com/MaverickMOXL/whitelist/blob/main/README.md) · **English** · [日本語](https://github.com/MaverickMOXL/whitelist/blob/main/README.ja.md) · [한국어](https://github.com/MaverickMOXL/whitelist/blob/main/README.ko.md) · [Русский](https://github.com/MaverickMOXL/whitelist/blob/main/README.ru.md)
 
 ![release](https://img.shields.io/github/v/release/MaverickMOXL/whitelist?style=flat-square&label=release)
-![version](https://img.shields.io/badge/version-1.1.6-4c8bf5?style=flat-square)
+![version](https://img.shields.io/badge/version-1.1.7-4c8bf5?style=flat-square)
 ![bepinex](https://img.shields.io/badge/BepInEx-5.4.2305%2B-brightgreen?style=flat-square)
 ![license](https://img.shields.io/github/license/MaverickMOXL/whitelist?style=flat-square)
 
@@ -94,11 +94,12 @@ name | steamid | recorded time | note
 
 ### 3. The panel
 
-Four tabs in a compact dark UI:
+Five tabs in a compact dark UI:
 
 | Tab | What you can do |
 | --- | --- |
 | **Players in lobby** | See everyone in the lobby (tagged Host / You / Whitelisted / Blacklisted / Not listed), their SteamID, add or remove from the whitelist, kick with a two-click confirmation, and **blacklist in one click** so their next connection is refused |
+| **Steam friends** | Read the friends of the signed-in Steam account plus clan-mates with one click, then add any row to the whitelist or blacklist; nothing is read without a click, and reading never edits lists |
 | **Recorded players** | Browse history from `playerlist.txt`, search by nickname or SteamID, bulk-add regulars to the whitelist, or blacklist / un-blacklist a historical player |
 | **Blacklist** | See all blacklisted players with time and reason, edit the reason, or lift the ban |
 | **Settings** | All switches (record players, enforce whitelist, enforce blacklist, pause interception) with "Enabled / Disabled" buttons that apply instantly, plus editors for both reject messages |
@@ -180,6 +181,31 @@ Since **1.1.6** the mod itself is localised: panel, settings page, operation fee
 - Recorded timestamps, default reject messages and list-file comment headers are written in the active language; existing entries are never rewritten.
 - The language affects **your own client**. The reject message shown to the other player is the text configured on **your** machine.
 - Fonts are resolved as a chain (Chinese → Japanese → Korean → Latin), so Japanese, Korean and Russian do not show as empty boxes. On a stripped-down Windows without any CJK font, install "Microsoft YaHei" or "Noto Sans CJK".
+
+---
+
+### 8. Steam friends and clan-mates: read on demand, add in one click
+
+Hosting a new lobby, the annoying part is "I know they are a friend, but I cannot recall that SteamID". This release adds a **Steam friends** tab that moves "read my friend list" out of the Steam client and into the panel:
+
+| Step | Action | Result |
+| --- | --- | --- |
+| 1 | Open the panel → **Steam friends** tab | Shows "not fetched yet" and nothing else; it does not read by itself |
+| 2 | Click **"Read my Steam friends"** in the top right | Reads the friends of the signed-in Steam account; once done the button turns into **"Read again"** |
+| 3 | Click **"Add to whitelist"** or **"Add to blacklist"** on a row | Writes to `whitelist.txt` / `blacklist.txt` and applies immediately; to undo, click **"Remove from whitelist"** in the same spot |
+
+What matters:
+
+- **Reading only happens when you click.** The mod never fetches friends while hosting, loading the game or idling in the background — no click, no Steam request.
+- Each row shows nickname, SteamID, a source tag (`Friend` / `Same clan`) and the current list state (whitelisted / blacklisted); people already on a list are marked and their button becomes "Remove from whitelist", so no duplicates are written.
+- The status line reports the totals: how many friends, how many of them share a clan with you, and how many rows in all; if nothing came back it says whether the friend list is empty or the account is offline.
+- Reading **never edits lists**: it only lists names and SteamIDs — adding, blocking or removing is your click.
+
+**Priority rule**: the blacklist beats the whitelist. "Add to blacklist" also removes the same SteamID from the whitelist, so nobody ends up on both; to bring a blacklisted player back, lift the ban on the Blacklist tab first, then add them to the whitelist.
+
+**Clan limitation (stated up front)**: the Steamworks wrapper only answers "does this person share a clan with me". It has no API for the clans you joined or for their member rosters, and it cannot list the full members of a clan. So this tab shows **your friends plus everyone sharing at least one clan with you** — not the roster of a particular clan, and a clan-mate is not necessarily a friend. To manage a specific clan precisely, keep adding SteamIDs by hand.
+
+> If Steam is not running or nobody is signed in, the tab shows "the Steam client is not ready"; sign in and click again.
 
 ---
 
@@ -291,4 +317,4 @@ Feature design, in-game verification and the final release are the author's (Bil
 
 ---
 
-**Author**: BiliBiliMOXL　|　**Version**: 1.1.6　|　**License**: see [LICENSE](LICENSE)
+**Author**: BiliBiliMOXL　|　**Version**: 1.1.7　|　**License**: see [LICENSE](LICENSE)

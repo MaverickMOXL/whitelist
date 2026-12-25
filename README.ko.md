@@ -5,7 +5,7 @@
 [简体中文](https://github.com/MaverickMOXL/whitelist/blob/main/README.md) · [English](https://github.com/MaverickMOXL/whitelist/blob/main/README.en.md) · [日本語](https://github.com/MaverickMOXL/whitelist/blob/main/README.ja.md) · **한국어** · [Русский](https://github.com/MaverickMOXL/whitelist/blob/main/README.ru.md)
 
 ![release](https://img.shields.io/github/v/release/MaverickMOXL/whitelist?style=flat-square&label=release)
-![version](https://img.shields.io/badge/version-1.1.6-4c8bf5?style=flat-square)
+![version](https://img.shields.io/badge/version-1.1.7-4c8bf5?style=flat-square)
 ![bepinex](https://img.shields.io/badge/BepInEx-5.4.2305%2B-brightgreen?style=flat-square)
 ![license](https://img.shields.io/github/license/MaverickMOXL/whitelist?style=flat-square)
 
@@ -93,11 +93,12 @@ whitelist는 판정 기준을 **SteamID64**로 바꿨습니다.
 
 ### 3. 패널
 
-간결한 다크 UI에 네 개의 탭이 있습니다.
+간결한 다크 UI에 다섯 개의 탭이 있습니다.
 
 | 탭 | 할 수 있는 일 |
 | --- | --- |
 | **로비 플레이어** | 로비의 모든 플레이어(호스트/나/화이트/블랙/명단 밖 태그), SteamID 확인, 화이트리스트 추가·제거, 두 번 눌러 확정하는 강퇴, **한 번에 블랙리스트 등록** |
+| **Steam 친구** | 버튼을 한 번 누르면 로그인된 Steam 계정의 친구와 같은 클랜 사람을 읽고, 각 행에서 한 번에 화이트/블랙으로 추가. 누르지 않으면 읽지 않고, 읽기만으로 명단은 바뀌지 않습니다 |
 | **기록된 플레이어** | `playerlist.txt` 기록 열람, 닉네임·SteamID 검색, 단골 일괄 등록, 블랙리스트 등록·해제 |
 | **블랙리스트** | 등록자·시각·이유 목록, 이유 수정, 해제 |
 | **설정** | 기록·화이트리스트·블랙리스트·일시 정지 스위치("활성/비활성" 버튼으로 즉시 적용)와 두 거부 메시지 편집 |
@@ -175,6 +176,31 @@ whitelist는 판정 기준을 **SteamID64**로 바꿨습니다.
 - 기록 시각, 거부 메시지 기본값, 명단 파일 머리말 주석도 언어에 맞춰 기록되며, 이미 기록된 내용은 다시 쓰지 않습니다.
 - 언어는 **본인 클라이언트 표시**에만 영향을 줍니다. 상대에게 보이는 거부 메시지는 **당신 환경**의 설정 문구입니다.
 - 글꼴은 중국어 → 일본어 → 한국어 → 라틴 순으로 시스템 글꼴 체인을 잡기 때문에 두부(□) 현상이 없습니다. CJK 글꼴이 전혀 없는 특수 환경에서는 "Microsoft YaHei" 또는 "Noto Sans CJK"를 설치하세요.
+
+---
+
+### 8. Steam 친구와 같은 클랜: 직접 읽고 한 번에 명단에 추가
+
+새 로비를 열 때 번거로운 건 "친구인 건 아는데 그 SteamID가 기억나지 않는다"입니다. 이번 버전에 **Steam 친구** 탭을 추가해, 친구 목록 읽기를 Steam 클라이언트에서 패널로 옮겼습니다:
+
+| 단계 | 조작 | 결과 |
+| --- | --- | --- |
+| 1 | 패널 → **Steam 친구** 탭 | "아직 읽지 않았습니다"만 표시하고 스스로 읽지 않습니다 |
+| 2 | 오른쪽 위 **"내 Steam 친구 읽기"** 클릭 | 로그인된 Steam 계정의 친구를 읽습니다. 한 번 읽으면 버튼이 **"다시 읽기"** 로 바뀝니다 |
+| 3 | 각 행에서 **"화이트리스트에 추가"** 또는 **"블랙리스트에 추가"** 클릭 | `whitelist.txt` / `blacklist.txt`에 기록되고 즉시 적용됩니다. 되돌리려면 같은 위치의 **"화이트리스트에서 제거"** |
+
+요점:
+
+- **버튼을 눌렀을 때만 읽습니다.** 로비를 열거나 게임을 시작할 때, 백그라운드에서도 친구를 자동으로 가져오지 않습니다. 누르지 않으면 Steam 요청도 없습니다.
+- 각 행에는 닉네임, SteamID, 출처 태그(`친구` / `같은 클랜`), 현재 명단 상태(화이트 / 블랙)가 표시됩니다. 이미 명단에 있는 사람은 표시가 붙고 버튼이 "화이트리스트에서 제거"로 바뀌어 중복 기록이 생기지 않습니다.
+- 상단 상태 줄에 친구 몇 명, 그중 같은 클랜 몇 명, 총 몇 건인지 나옵니다. 하나도 못 읽으면 목록이 빈 것인지 오프라인인지도 알려 줍니다.
+- 읽기 자체는 **명단을 바꾸지 않습니다.** 이름과 SteamID를 나열할 뿐이고, 추가할지는 전적으로 여러분의 클릭입니다.
+
+**명단 우선순위**: 블랙리스트가 화이트리스트보다 우선합니다. "블랙리스트에 추가"를 누르면 같은 SteamID가 화이트리스트에서도 제거되어 양쪽에 동시에 올라가지 않습니다. 되돌릴 때는 먼저 블랙리스트 탭에서 해제한 뒤 화이트리스트에 추가하세요.
+
+**클랜 기능의 한계(미리 밝힘)**: Steamworks 래퍼가 알 수 있는 것은 "그 사람이 나와 같은 클랜인지"뿐입니다. 가입한 클랜 목록도, 클랜별 전체 멤버 목록도 가져올 수 없습니다. 그래서 이 탭에 나오는 것은 **친구와, 나와 클랜을 하나 이상 공유하는 사람**이며 특정 클랜의 전체 명단이 아닙니다. 같은 클랜이라고 해서 친구라는 보장도 없습니다. 특정 클랜을 관리하려면 기존처럼 SteamID를 직접 추가하세요.
+
+> Steam이 실행 중이 아니거나 로그인되어 있지 않으면 "Steam 클라이언트가 준비되지 않았습니다"가 표시됩니다. 로그인 후 다시 눌러 주세요.
 
 ---
 
@@ -286,4 +312,4 @@ A: 깨지지 않습니다. 판정은 SteamID만 보며 주석·메모 표시는 
 
 ---
 
-**작성자**: BiliBiliMOXL　|　**버전**: 1.1.6　|　**라이선스**: [LICENSE](LICENSE)
+**작성자**: BiliBiliMOXL　|　**버전**: 1.1.7　|　**라이선스**: [LICENSE](LICENSE)

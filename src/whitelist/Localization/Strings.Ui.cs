@@ -1,4 +1,4 @@
-// whitelist v1.1.6 · 作者：BiliBiliMOXL
+// whitelist v1.1.7 · 作者：BiliBiliMOXL
 using System.Collections.Generic;
 
 namespace whitelist.Localization;
@@ -617,5 +617,104 @@ internal static partial class Strings
             "{0} の登録を解除しました。",
             "{0} 님의 차단을 해제했습니다.",
             "{0} разблокирован.");
+
+        // ── Steam 好友 / 同群成员页 ─────────────────────────────────────
+        Add(t, "tab.steam",
+            "Steam 好友",
+            "Steam friends",
+            "Steam フレンド",
+            "Steam 친구",
+            "Друзья Steam");
+
+        Add(t, "steam.intro",
+            "不会自动拉取。点右侧按钮时，才去读当前登录 Steam 账号的好友，以及与你在同一 Steam 群组的人；读到的只是列表，不会自动改动名单。",
+            "Nothing is fetched automatically. Click the button on the right to read the friends of the currently signed-in Steam account, plus anyone sharing a Steam clan with you. Reading only builds a list — no list is changed automatically.",
+            "自動では取得しません。右のボタンを押したときだけ、サインイン中の Steam アカウントのフレンドと、同じ Steam クランに属する人を読み取ります。読み取るだけで、名簿は自動変更されません。",
+            "자동으로 가져오지 않습니다. 오른쪽 버튼을 눌러야 현재 로그인된 Steam 계정의 친구와, 나와 같은 Steam 클랜에 속한 사람을 읽습니다. 읽기만 하며 명단은 자동으로 바뀌지 않습니다.",
+            "Автоматической загрузки нет. Нажмите кнопку справа, чтобы прочитать друзей текущего аккаунта Steam и тех, кто состоит с вами в одном клане Steam. Чтение только строит список — сами списки не меняются.");
+
+        Add(t, "steam.btn.fetch",
+            "读取我的 Steam 好友",
+            "Read my Steam friends",
+            "Steam のフレンドを読み取る",
+            "내 Steam 친구 읽기",
+            "Прочитать друзей в Steam");
+
+        Add(t, "steam.btn.refresh",
+            "重新读取",
+            "Read again",
+            "再読み込み",
+            "다시 읽기",
+            "Прочитать снова");
+
+        Add(t, "steam.status.notFetched",
+            "尚未读取：点一次按钮，才会向 Steam 请求好友信息。",
+            "Not fetched yet: click the button once to request your friend list from Steam.",
+            "まだ未取得です。ボタンを一度押すと Steam にフレンド情報を問い合わせます。",
+            "아직 읽지 않았습니다. 버튼을 한 번 눌러야 Steam에 친구 정보를 요청합니다.",
+            "Пока не загружено: нажмите кнопку один раз, чтобы запросить у Steam список друзей.");
+
+        Add(t, "steam.status.summary",
+            "好友 {0} 人 · 其中与你同群 {1} 人 · 合计 {2} 条",
+            "Friends {0} · sharing a clan {1} · {2} entries",
+            "フレンド {0} 人 · うち同クラン {1} 人 · 計 {2} 件",
+            "친구 {0}명 · 그중 같은 클랜 {1}명 · 총 {2}건",
+            "Друзей {0} · из них в общем клане {1} · всего {2}");
+
+        Add(t, "steam.limit.note",
+            "说明：Steamworks 只提供“某人是否与我同处某个群组”这一层判定，既没有“我加入了哪些群组”的成员名单接口，也不保证同群的人是好友。所以这里给的是好友，加上与你在同一群组的人，而不是某个群的完整成员名单。",
+            "Note: the Steamworks wrapper only reports whether someone shares a clan with you. It cannot list the clans you joined or their members, and a clan-mate is not necessarily a friend. So this list is your friends plus everyone sharing a clan with you — not the full roster of any single clan.",
+            "補足：Steamworks は「自分と同じクランに属しているか」しか分からず、参加クランの一覧やクランごとのメンバー一覧を取得する機能もありません。同クランだからといってフレンドとは限りません。そのため、ここに出るのはフレンドと、同じクランに属する人であり、特定クランの全メンバーではありません。",
+            "참고: Steamworks는 '나와 같은 클랜인지' 여부만 알 수 있고, 가입한 클랜 목록이나 클랜별 멤버 목록을 가져오는 기능이 없습니다. 같은 클랜이라고 해서 친구라는 보장도 없습니다. 따라서 여기에는 친구와 나와 같은 클랜에 속한 사람이 표시되며, 특정 클랜의 전체 멤버 목록은 아닙니다.",
+            "Примечание: обёртка Steamworks сообщает лишь, состоит ли человек со мной в одном клане; списка ваших кланов и их участников у неё нет, и соклановец не обязательно друг. Поэтому здесь — ваши друзья плюс все, кто состоит с вами в одном клане, а не полный состав конкретного клана.");
+
+        Add(t, "steam.empty.notFetched",
+            "点右上角按钮读取后，这里会列出好友，并标出其中与你同群的人。",
+            "Click the button in the top right and your friends will be listed here, with clan-mates marked.",
+            "右上のボタンで読み取ると、ここにフレンドが表示され、同クランの人には印が付きます。",
+            "오른쪽 위 버튼으로 읽으면 여기에 친구가 표시되고, 같은 클랜인 친구에는 표시가 붙습니다.",
+            "Нажмите кнопку справа сверху — здесь появятся друзья, а соклановцы будут помечены.");
+
+        Add(t, "steam.empty.none",
+            "没有读到好友（好友列表可能为空，或当前账号处于离线状态）。",
+            "No friends were read (the friend list may be empty, or the account is offline).",
+            "フレンドを取得できませんでした（フレンドリストが空、またはオフラインの可能性があります）。",
+            "친구를 읽지 못했습니다 (친구 목록이 비어 있거나 오프라인 상태일 수 있습니다).",
+            "Друзья не найдены (список друзей может быть пуст, или аккаунт офлайн).");
+
+        Add(t, "steam.tag.friend",
+            "好友",
+            "Friend",
+            "フレンド",
+            "친구",
+            "Друг");
+
+        Add(t, "steam.tag.clan",
+            "同群",
+            "Same clan",
+            "同クラン",
+            "같은 클랜",
+            "Общий клан");
+
+        Add(t, "steam.err.notReady",
+            "Steam 客户端还没准备好（或当前账号未登录），请登录 Steam 后再点一次。",
+            "The Steam client is not ready (or the account is not signed in). Sign in and try again.",
+            "Steam クライアントの準備ができていません（または未サインイン）。サインインしてからもう一度押してください。",
+            "Steam 클라이언트가 준비되지 않았습니다 (또는 로그인되지 않음). 로그인 후 다시 눌러 주세요.",
+            "Клиент Steam не готов (или аккаунт не выполнил вход). Войдите и попробуйте снова.");
+
+        Add(t, "steam.err.failed",
+            "读取好友列表失败：{0}",
+            "Failed to read the friend list: {0}",
+            "フレンドリストの読み取りに失敗しました：{0}",
+            "친구 목록을 읽지 못했습니다: {0}",
+            "Не удалось прочитать список друзей: {0}");
+
+        Add(t, "steam.tip.fetched",
+            "已读取好友 {0} 人，其中与你同群 {1} 人。",
+            "Read {0} friends, {1} of them share a clan with you.",
+            "フレンド {0} 人を読み取り、うち {1} 人が同クランです。",
+            "친구 {0}명을 읽었고, 그중 {1}명이 같은 클랜입니다.",
+            "Прочитано друзей: {0}, из них в общем клане: {1}.");
     }
 }

@@ -1,4 +1,4 @@
-// whitelist v1.1.6 · 作者：BiliBiliMOXL
+// whitelist v1.1.7 · 作者：BiliBiliMOXL
 using System;
 using System.Collections.Generic;
 using GameNetcodeStuff;
