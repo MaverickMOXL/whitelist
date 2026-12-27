@@ -1,0 +1,10 @@
+{
+  "namespace": "BiliBiliMOXL",
+  "name": "whitelist",
+  "version_number": "1.0.0",
+  "description": "A roster mod for Lethal Company hosts — identifies players by SteamID64, rejects at handshake if not whitelisted/blacklisted; bulk add/remove friends, clear lists with auto .bak backup. (名单制模组 · SteamID64 认人 · 一键清空自动备份)",
+  "website_url": "https://github.com/MaverickMOXL/whitelist",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}

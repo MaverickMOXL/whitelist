@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>maverickmoxl.whitelist</AssemblyName>
+    <AssemblyTitle>whitelist</AssemblyTitle>
+    <RootNamespace>whitelist</RootNamespace>
+    <RepositoryUrl>https://github.com/MaverickMOXL/whitelist</RepositoryUrl>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IsThunderstorePackable>true</IsThunderstorePackable>
+    <ThunderstoreName>whitelist</ThunderstoreName>
+    <ThunderstoreDescription>whitelist是名单制模组:按SteamID认人,白名单外与黑名单玩家在握手阶段直接拒绝,连房间都进不来。三个玩家列表支持勾选多选,顶部可全选,一次批量加入或移出白名单/黑名单;白名单、黑名单还能一键清空,点两次确认才执行,清空前自动备份为带时间戳的 .bak。Steam好友页同样支持勾选多行(或全选)再用工具条批量按钮一次写入,已在名单的自动跳过。本体支持简中、英、日、韩、俄五语,可即时切换;拦截提示可自定义并原样告知对方。自动记录进房玩家,支持拉黑备注与手动踢人。</ThunderstoreDescription>
+    <ThunderstoreCommunities>lethal-company</ThunderstoreCommunities>
+    <ThunderstoreCategories>mods;bepinex</ThunderstoreCategories>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ModFile Include="$(TargetPath)" Destination="plugins/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ThunderstorePackageFile Include="$(SolutionRoot)README.md" />
+    <ThunderstorePackageFile Include="$(SolutionRoot)icon.png" />
+    <ThunderstorePackageFile Include="$(SolutionRoot)LICENSE" />
+    <ThunderstoreDependency Include="BepInEx-BepInExPack" Version="5.4.2305" />
+    <ThunderstoreSoftDependency Include="Rune580-LethalCompany_InputUtils" Version="0.7.14" />
+    <Reference Include="$(MortarDependency_Rune580_LethalCompany_InputUtils)**/*.dll" Condition="'$(MortarDependency_Rune580_LethalCompany_InputUtils)' != ''" Private="false" />
+    <ThunderstoreSoftDependency Include="AinaVT-LethalConfig" Version="1.4.6" />
+    <Reference Include="$(MortarDependency_AinaVT_LethalConfig)**/*.dll" Condition="'$(MortarDependency_AinaVT_LethalConfig)' != ''" Private="false" />
+  </ItemGroup>
+</Project>
